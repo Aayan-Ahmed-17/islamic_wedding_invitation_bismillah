@@ -149,7 +149,7 @@ export default function ScratchDateCard({
         <div className="scratch-frame">
           <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center p-3 text-center">
             <p className="font-serif-luxury text-2xl font-bold text-[#352A22]">{displayDate}</p>
-            <p className="font-amiri mt-1 text-base text-[#A6821E]">{hijriDate}</p>
+            <p className="font-serif-luxury mt-1 text-base font-medium text-[#A6821E]">{hijriDate}</p>
             <span className="mt-2.5 inline-block rounded-full border border-[#D4AF37]/45 bg-[#F4C2C2]/35 px-3.5 py-1 text-xs font-medium text-[#352A22]">
               Nikah: {nikahTime}
             </span>

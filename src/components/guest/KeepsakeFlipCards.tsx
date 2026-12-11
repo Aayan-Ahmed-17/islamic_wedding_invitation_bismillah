@@ -41,17 +41,17 @@ function downloadKeepsakePng(wedding: WeddingRecord): void {
   ctx.fillStyle = '#6B5B4E';
   ctx.fillText('BISMILLAHIR RAHMANIR RAHIM', 540, 232);
 
-  ctx.font = 'italic 30px "Cormorant Garamond", Georgia, serif';
+  ctx.font = 'italic 30px Lora, Georgia, serif';
   ctx.fillText(wedding.hosts_text, 540, 335);
 
   ctx.fillStyle = '#9C7516';
-  ctx.font = '700 72px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '700 72px Lora, Georgia, serif';
   ctx.fillText(wedding.bride_name, 540, 475);
-  ctx.font = 'italic 54px "Cormorant Garamond", Georgia, serif';
+  ctx.font = 'italic 54px Lora, Georgia, serif';
   ctx.fillStyle = '#D4AF37';
   ctx.fillText('&', 540, 550);
   ctx.fillStyle = '#9C7516';
-  ctx.font = '700 72px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '700 72px Lora, Georgia, serif';
   ctx.fillText(wedding.groom_name, 540, 635);
 
   ctx.fillStyle = '#A6821E';
@@ -59,10 +59,10 @@ function downloadKeepsakePng(wedding: WeddingRecord): void {
   ctx.fillText('بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ', 540, 760);
 
   ctx.fillStyle = '#352A22';
-  ctx.font = '700 42px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '700 42px Lora, Georgia, serif';
   ctx.fillText(wedding.display_date, 540, 960);
   ctx.fillStyle = '#A6821E';
-  ctx.font = '400 32px Amiri, Georgia, serif';
+  ctx.font = '500 32px Lora, Georgia, serif';
   ctx.fillText(wedding.hijri_date, 540, 1015);
 
   ctx.fillStyle = '#352A22';
@@ -71,9 +71,9 @@ function downloadKeepsakePng(wedding: WeddingRecord): void {
   ctx.fillText(wedding.dinner_time, 540, 1160);
 
   ctx.fillStyle = '#6B5B4E';
-  ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
+  ctx.font = '600 28px Lora, Georgia, serif';
   ctx.fillText(`${wedding.venue_name} — ${wedding.venue_address}`, 540, 1265);
-  ctx.font = 'italic 26px "Cormorant Garamond", Georgia, serif';
+  ctx.font = 'italic 26px Lora, Georgia, serif';
   ctx.fillText(`Dress Code: ${wedding.dress_code}`, 540, 1340);
 
   const link = document.createElement('a');
