@@ -76,7 +76,15 @@ export default function AdminDashboardClient({
   const [refreshing, setRefreshing] = useState(false);
 
   const resolvedBaseUrl = useMemo(() => {
-    if (siteUrl && !siteUrl.includes('your-brand-name')) return siteUrl.replace(/\/+$/, '');
+    if (typeof window !== 'undefined') {
+      const origin = window.location.origin;
+      const isLocal =
+        origin.includes('localhost') || origin.includes('127.0.0.1');
+      if (!isLocal) return origin;
+    }
+    if (siteUrl && !siteUrl.includes('your-brand-name')) {
+      return siteUrl.replace(/\/+$/, '');
+    }
     if (typeof window !== 'undefined') return window.location.origin;
     return 'https://your-brand-name.vercel.app';
   }, [siteUrl]);
