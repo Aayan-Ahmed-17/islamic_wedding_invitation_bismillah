@@ -55,16 +55,6 @@ export default function Stage6Timeline({ slots, onUnfold }: Stage6TimelineProps)
       data-stage-idx="5"
       className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10"
     >
-      {!unfolded && (
-        <div className="mb-3">
-          <MehfilCoachMark
-            text="Pull or tap tassel for timings"
-            gesture="drag-down"
-            dismissed={pullRatio > 0.25}
-          />
-        </div>
-      )}
-
       <div className="w-full max-w-[400px]">
         <div className="rounded-t-2xl border-2 border-[#D4AF37] bg-gradient-to-r from-[#0F2922] via-[#173E33] to-[#0F2922] px-5 py-3.5 text-center shadow-lg">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#F3E5AB]">
@@ -148,9 +138,14 @@ export default function Stage6Timeline({ slots, onUnfold }: Stage6TimelineProps)
                 }
               }}
               style={{ touchAction: 'none' }}
-              className="flex h-12 w-12 cursor-grab items-center justify-center rounded-full border-2 border-[#FFF3BE] bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9E7718] text-[#352A22] shadow-lg active:cursor-grabbing"
+              className="relative flex h-12 w-12 cursor-grab items-center justify-center rounded-full border-2 border-[#FFF3BE] bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9E7718] text-[#352A22] shadow-lg active:cursor-grabbing"
             >
               <GripHorizontal className="h-5 w-5" />
+              <MehfilCoachMark
+                gesture="drag-down"
+                dismissed={pullRatio > 0.2}
+                className="!absolute -right-5 top-2"
+              />
             </button>
           </div>
         )}

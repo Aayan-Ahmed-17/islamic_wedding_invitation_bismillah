@@ -72,12 +72,6 @@ export default function Stage2Bismillah({ onIlluminate }: Stage2BismillahProps) 
       data-stage-idx="1"
       className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10"
     >
-      {!revealed && (
-        <div className="mb-3">
-          <MehfilCoachMark text="Hold orb for Noor light" gesture="hold" dismissed={progress > 0.15} />
-        </div>
-      )}
-
       <div
         role="button"
         tabIndex={0}
@@ -168,6 +162,11 @@ export default function Stage2Bismillah({ onIlluminate }: Stage2BismillahProps) 
                   'radial-gradient(circle, #FFF8DC 0%, #D4AF37 55%, rgba(212,175,55,0.2) 100%)',
                 boxShadow: '0 0 22px rgba(243, 229, 171, 0.75)',
               }}
+            />
+            <MehfilCoachMark
+              gesture="hold"
+              dismissed={progress > 0.15}
+              className="!absolute -bottom-2 -right-1 z-20"
             />
           </div>
         ) : (

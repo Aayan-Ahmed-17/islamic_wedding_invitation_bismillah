@@ -33,12 +33,6 @@ export default function Stage3Arch({
       data-stage-idx="2"
       className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10"
     >
-      {!opened && (
-        <div className="mb-3">
-          <MehfilCoachMark text="Tap latch to open arch" gesture="tap" />
-        </div>
-      )}
-
       <div
         role="button"
         tabIndex={0}
@@ -94,8 +88,13 @@ export default function Stage3Arch({
         {/* Central Golden Mosque-Door Ring Latch */}
         {!opened && (
           <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FFF3BE] bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9E7718] text-[#0F2922] shadow-[0_8px_28px_rgba(0,0,0,0.45)] animate-pulse">
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FFF3BE] bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9E7718] text-[#0F2922] shadow-[0_8px_28px_rgba(0,0,0,0.45)] animate-pulse">
               <LockOpen className="h-6 w-6" />
+              <MehfilCoachMark
+                gesture="tap"
+                dismissed={opened}
+                className="!absolute -bottom-4 -right-4"
+              />
             </div>
           </div>
         )}

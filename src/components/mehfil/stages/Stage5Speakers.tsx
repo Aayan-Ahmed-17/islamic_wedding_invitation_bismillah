@@ -42,12 +42,6 @@ export default function Stage5Speakers({
       data-stage-idx="4"
       className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10 text-center"
     >
-      {!bothFlipped && (
-        <div className="mb-3">
-          <MehfilCoachMark text="Tap medallions to flip" gesture="flip" />
-        </div>
-      )}
-
       <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0F2922]">
         Honored Scholars &amp; Naat Khuwans
       </p>
@@ -95,6 +89,11 @@ export default function Stage5Speakers({
                   {sp.role}
                 </p>
                 <p className="mt-1 text-[11px] text-[#FAF6F0]/75">Tap to Reveal</p>
+                <MehfilCoachMark
+                  gesture="flip"
+                  dismissed={sp.flipped}
+                  className="!absolute bottom-2 right-3"
+                />
               </div>
 
               {/* Back Face */}

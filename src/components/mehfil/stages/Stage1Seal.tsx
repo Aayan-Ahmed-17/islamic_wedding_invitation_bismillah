@@ -60,17 +60,13 @@ export default function Stage1Seal({
       data-stage-idx="0"
       className="mehfil-section relative flex min-h-[100dvh] w-full flex-col items-center justify-center px-5 pb-12 pt-20"
     >
-      <div className="relative z-10 mb-7 text-center">
+      <div className="relative z-10 mb-8 text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A6821E]">
           You Are Invited
         </p>
         <p className="font-serif-luxury mt-1 text-lg italic text-[#352A22]">
           An Evening of Noor, Naat &amp; Sacred Remembrance
         </p>
-      </div>
-
-      <div className="relative z-10 mb-4">
-        <MehfilCoachMark text="Tap seal to open" gesture="tap" dismissed={broken} />
       </div>
 
       {/* 3D Luxury Envelope */}
@@ -118,6 +114,11 @@ export default function Stage1Seal({
               <span className="font-amiri z-[2] text-2xl font-bold text-[#4D3506]">
                 {sealMonogram}
               </span>
+              <MehfilCoachMark
+                gesture="tap"
+                dismissed={broken}
+                className="!absolute -bottom-3 -right-3 z-[4]"
+              />
             </button>
           </div>
         </div>

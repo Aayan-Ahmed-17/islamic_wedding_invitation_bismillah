@@ -38,12 +38,6 @@ export default function Stage7VenueMap({
       data-stage-idx="6"
       className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10"
     >
-      {!revealed && (
-        <div className="mb-3">
-          <MehfilCoachMark text="Tap card for directions" gesture="tap" />
-        </div>
-      )}
-
       <div
         role={revealed ? undefined : 'button'}
         tabIndex={revealed ? undefined : 0}
@@ -77,9 +71,14 @@ export default function Stage7VenueMap({
             <h2 className="font-serif-luxury mt-1 text-2xl font-bold text-[#FAF6F0]">
               {venueName}
             </h2>
-            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/60 bg-[#FAF6F0]/10 px-4 py-1.5 text-xs font-medium text-[#F3E5AB]">
+            <span className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/60 bg-[#FAF6F0]/10 px-4 py-1.5 text-xs font-medium text-[#F3E5AB]">
               <MapPin className="h-3.5 w-3.5" />
               Tap to View Map &amp; Route
+              <MehfilCoachMark
+                gesture="tap"
+                dismissed={revealed}
+                className="!absolute -bottom-5 -right-4"
+              />
             </span>
           </div>
         ) : (

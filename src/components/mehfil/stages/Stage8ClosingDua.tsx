@@ -49,12 +49,6 @@ export default function Stage8ClosingDua({
       data-stage-idx="7"
       className="mehfil-section flex w-full flex-col items-center justify-center px-5 pb-16 pt-10 text-center"
     >
-      {!revealed && (
-        <div className="mb-3">
-          <MehfilCoachMark text="Tap clasp to reveal Dua" gesture="tap" />
-        </div>
-      )}
-
       <div className="luxury-card relative min-h-[320px] w-full max-w-[400px] overflow-hidden px-6 py-7">
         <CornerFiligrees />
 
@@ -137,9 +131,14 @@ export default function Stage8ClosingDua({
                 type="button"
                 onClick={handlePartCurtains}
                 aria-label="Tap crescent clasp to part curtains and reveal closing Dua"
-                className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FFF3BE] bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9E7718] text-[#0F2922] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition active:scale-95"
+                className="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FFF3BE] bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9E7718] text-[#0F2922] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition active:scale-95"
               >
                 <MoonStar className="h-6 w-6" />
+                <MehfilCoachMark
+                  gesture="tap"
+                  dismissed={revealed}
+                  className="!absolute -bottom-4 -right-4"
+                />
               </button>
             </div>
           )}
