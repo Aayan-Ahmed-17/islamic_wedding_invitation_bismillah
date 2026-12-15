@@ -2,20 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ChevronRight, Clock, GripHorizontal } from 'lucide-react';
+import { Clock, GripHorizontal } from 'lucide-react';
 import type { ScheduleSlot } from '@/lib/event-types';
 import MehfilCoachMark from '../MehfilCoachMark';
 
 interface Stage6TimelineProps {
   slots: ScheduleSlot[];
-  onComplete: () => void;
+  onUnfold: () => void;
 }
 
-/** Stage 6: Folded golden scroll unfolded by dragging down the hanging tassel handle. */
-export default function Stage6Timeline({ slots, onComplete }: Stage6TimelineProps) {
+/** Chapter 6: Folded golden scroll unfolded by dragging down or tapping the tassel handle. */
+export default function Stage6Timeline({ slots, onUnfold }: Stage6TimelineProps) {
   const [pullRatio, setPullRatio] = useState(0);
   const [unfolded, setUnfolded] = useState(false);
   const startYRef = useRef(0);
+  const movedRef = useRef(false);
   const draggingRef = useRef(false);
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -23,13 +24,12 @@ export default function Stage6Timeline({ slots, onComplete }: Stage6TimelineProp
     if (unfolded && listRef.current) {
       gsap.fromTo(
         listRef.current.children,
-        { opacity: 0, y: -12, rotateX: -35 },
+        { opacity: 0, y: -10 },
         {
           opacity: 1,
           y: 0,
-          rotateX: 0,
-          duration: 0.45,
-          stagger: 0.1,
+          duration: 0.4,
+          stagger: 0.08,
           ease: 'power2.out',
         },
       );
@@ -37,30 +37,35 @@ export default function Stage6Timeline({ slots, onComplete }: Stage6TimelineProp
   }, [unfolded]);
 
   function finishUnfold(): void {
+    if (unfolded) return;
     setUnfolded(true);
     setPullRatio(1);
+    onUnfold();
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(35);
     }
   }
 
-  const maxPullPx = 110;
-  const tasselOffset = unfolded ? 0 : pullRatio * 56;
+  const maxPullPx = 96;
+  const tasselOffset = unfolded ? 0 : pullRatio * 48;
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center px-5">
+    <section
+      id="mehfil-stage-5"
+      data-stage-idx="5"
+      className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10"
+    >
       {!unfolded && (
         <div className="mb-3">
           <MehfilCoachMark
-            text="Pull down for timings"
+            text="Pull or tap tassel for timings"
             gesture="drag-down"
             dismissed={pullRatio > 0.25}
           />
         </div>
       )}
 
-      <div className="w-full max-w-[380px]">
-        {/* Golden Scroll Header */}
+      <div className="w-full max-w-[400px]">
         <div className="rounded-t-2xl border-2 border-[#D4AF37] bg-gradient-to-r from-[#0F2922] via-[#173E33] to-[#0F2922] px-5 py-3.5 text-center shadow-lg">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#F3E5AB]">
             Blessed Evening Sequence
@@ -70,11 +75,10 @@ export default function Stage6Timeline({ slots, onComplete }: Stage6TimelineProp
           </h2>
         </div>
 
-        {/* Unfolding Pleated Parchment Body */}
         <div
           className="overflow-hidden rounded-b-2xl border-x-2 border-b-2 border-[#D4AF37]/65 bg-[#FAF6F0]/95 shadow-xl transition-all duration-300"
           style={{
-            maxHeight: unfolded ? '340px' : `${Math.round(pullRatio * 240)}px`,
+            maxHeight: unfolded ? '340px' : `${Math.round(pullRatio * 220)}px`,
             opacity: unfolded ? 1 : 0.25 + pullRatio * 0.75,
           }}
         >
@@ -101,27 +105,28 @@ export default function Stage6Timeline({ slots, onComplete }: Stage6TimelineProp
           </div>
         </div>
 
-        {/* Hanging Golden Tassel Handle */}
-        {!unfolded ? (
+        {!unfolded && (
           <div className="flex flex-col items-center">
             <div
               className="w-0.5 bg-gradient-to-b from-[#D4AF37] to-[#A6821E] transition-all"
-              style={{ height: `${22 + tasselOffset}px` }}
+              style={{ height: `${20 + tasselOffset}px` }}
             />
             <button
               type="button"
-              aria-label="Drag down golden tassel to unfold schedule"
+              aria-label="Drag down or tap golden tassel to unfold schedule"
               onPointerDown={(e) => {
                 draggingRef.current = true;
+                movedRef.current = false;
                 startYRef.current = e.clientY;
                 e.currentTarget.setPointerCapture(e.pointerId);
               }}
               onPointerMove={(e) => {
                 if (!draggingRef.current) return;
                 const dy = Math.max(0, e.clientY - startYRef.current);
+                if (dy > 8) movedRef.current = true;
                 const r = Math.min(1, dy / maxPullPx);
                 setPullRatio(r);
-                if (r >= 0.75) {
+                if (r >= 0.72) {
                   draggingRef.current = false;
                   finishUnfold();
                 }
@@ -129,7 +134,7 @@ export default function Stage6Timeline({ slots, onComplete }: Stage6TimelineProp
               onPointerUp={() => {
                 if (!draggingRef.current) return;
                 draggingRef.current = false;
-                if (pullRatio >= 0.65) finishUnfold();
+                if (!movedRef.current || pullRatio >= 0.6) finishUnfold();
                 else setPullRatio(0);
               }}
               onPointerCancel={() => {
@@ -148,19 +153,8 @@ export default function Stage6Timeline({ slots, onComplete }: Stage6TimelineProp
               <GripHorizontal className="h-5 w-5" />
             </button>
           </div>
-        ) : (
-          <div className="mt-4 flex justify-center">
-            <button
-              type="button"
-              onClick={onComplete}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0F2922] px-5 py-2.5 text-xs font-semibold text-[#F3E5AB] shadow-md transition hover:brightness-110"
-            >
-              Unfold Venue Map
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

@@ -10,7 +10,7 @@ interface Stage1SealProps {
   onComplete: () => void;
 }
 
-/** Stage 1: Sealed 3D luxury envelope + raised wax seal broken by tap. */
+/** Chapter 1: Sealed 3D luxury envelope + raised wax seal broken by tap. */
 export default function Stage1Seal({
   sealMonogram,
   eventTitle,
@@ -35,7 +35,7 @@ export default function Stage1Seal({
     if (flapRef.current) {
       tl.to(flapRef.current, {
         rotateX: 175,
-        duration: 0.65,
+        duration: 0.55,
         ease: 'power2.inOut',
       });
     }
@@ -43,29 +43,38 @@ export default function Stage1Seal({
       tl.to(
         cardLiftRef.current,
         {
-          y: -48,
+          y: -42,
           opacity: 1,
-          duration: 0.55,
+          duration: 0.45,
           ease: 'power3.out',
         },
-        '-=0.25',
+        '-=0.2',
       );
     }
   }
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center px-5">
+    <section
+      id="mehfil-stage-0"
+      data-stage-idx="0"
+      className="mehfil-section relative flex min-h-[100dvh] w-full flex-col items-center justify-center px-5 pb-12 pt-20"
+    >
+      <div className="mb-5 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A6821E]">
+          You Are Invited
+        </p>
+        <p className="font-serif-luxury mt-1 text-lg italic text-[#352A22]">
+          An Evening of Noor, Naat &amp; Sacred Remembrance
+        </p>
+      </div>
+
       <div className="mb-4">
         <MehfilCoachMark text="Tap seal to open" gesture="tap" dismissed={broken} />
       </div>
 
       {/* 3D Luxury Envelope */}
-      <div
-        className="relative w-full max-w-[340px]"
-        style={{ perspective: '1200px' }}
-      >
-        <div className="relative h-[235px] w-full rounded-2xl border-2 border-[#D4AF37]/70 bg-gradient-to-br from-[#0F2922] via-[#13352B] to-[#0A1D18] p-5 shadow-[0_24px_60px_rgba(15,41,34,0.45)]">
-          {/* Embossed Gold Filigree Border */}
+      <div className="relative w-full max-w-[340px]" style={{ perspective: '1200px' }}>
+        <div className="relative h-[232px] w-full rounded-2xl border-2 border-[#D4AF37]/70 bg-gradient-to-br from-[#0F2922] via-[#13352B] to-[#0A1D18] p-5 shadow-[0_24px_60px_rgba(15,41,34,0.4)]">
           <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#D4AF37]/45" />
 
           {/* Rising Inner Ivory Card */}
@@ -84,21 +93,19 @@ export default function Stage1Seal({
           {/* 3D Top Envelope Flap */}
           <div
             ref={flapRef}
-            className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[132px] origin-top rounded-t-2xl border-b border-[#D4AF37]/65 bg-gradient-to-b from-[#173E33] to-[#0F2922] shadow-md"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[130px] origin-top rounded-t-2xl border-b border-[#D4AF37]/65 bg-gradient-to-b from-[#173E33] to-[#0F2922] shadow-md"
             style={{
               clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
               transformStyle: 'preserve-3d',
             }}
           />
 
-          {/* Bottom Pocket Hint */}
           <div className="absolute inset-x-0 bottom-4 z-[1] text-center">
             <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3E5AB]/80">
               Sacred Gathering Invitation
             </p>
           </div>
 
-          {/* Raised 3D Golden Wax Seal */}
           <div className="absolute inset-0 z-[3] flex items-center justify-center">
             <button
               type="button"
@@ -113,6 +120,6 @@ export default function Stage1Seal({
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { CalendarPlus, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarPlus, MoonStar, Sparkles } from 'lucide-react';
 import MehfilCoachMark from '../MehfilCoachMark';
 import { CornerFiligrees } from '../../guest/CornerFiligrees';
 
@@ -11,25 +11,25 @@ interface Stage8ClosingDuaProps {
   closingDuaArabic: string;
   closingDuaTranslation: string;
   onAmeenBurst: () => void;
+  onCurtainOpen: () => void;
 }
 
-/** Stage 8: Pleated golden curtains swept open by swipe-up to reveal closing Dua & Ameen ripple. */
+/** Chapter 8: Pleated golden curtains parted by tapping the central Crescent Clasp. */
 export default function Stage8ClosingDua({
   slug,
   closingMessage,
   closingDuaArabic,
   closingDuaTranslation,
   onAmeenBurst,
+  onCurtainOpen,
 }: Stage8ClosingDuaProps) {
-  const [curtainOpen, setCurtainOpen] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [ameenCount, setAmeenCount] = useState(0);
-  const startYRef = useRef(0);
-  const draggingRef = useRef(false);
 
-  function snapCurtains(): void {
+  function handlePartCurtains(): void {
+    if (revealed) return;
     setRevealed(true);
-    setCurtainOpen(1);
+    onCurtainOpen();
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(35);
     }
@@ -43,52 +43,19 @@ export default function Stage8ClosingDua({
     }
   }
 
-  const curtainShift = curtainOpen * 98;
-
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center px-5 text-center">
+    <section
+      id="mehfil-stage-7"
+      data-stage-idx="7"
+      className="mehfil-section flex w-full flex-col items-center justify-center px-5 pb-16 pt-10 text-center"
+    >
       {!revealed && (
         <div className="mb-3">
-          <MehfilCoachMark
-            text="Swipe up for Dua"
-            gesture="swipe-up"
-            dismissed={curtainOpen > 0.25}
-          />
+          <MehfilCoachMark text="Tap clasp to reveal Dua" gesture="tap" />
         </div>
       )}
 
-      <div
-        role="region"
-        aria-label="Swipe up to sweep golden curtains open for closing Dua"
-        onPointerDown={(e) => {
-          if (revealed) return;
-          draggingRef.current = true;
-          startYRef.current = e.clientY;
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          if (!draggingRef.current || revealed) return;
-          const up = Math.max(0, startYRef.current - e.clientY);
-          const ratio = Math.min(1, up / 130);
-          setCurtainOpen(ratio);
-          if (ratio >= 0.72) {
-            draggingRef.current = false;
-            snapCurtains();
-          }
-        }}
-        onPointerUp={() => {
-          if (!draggingRef.current || revealed) return;
-          draggingRef.current = false;
-          if (curtainOpen >= 0.45) snapCurtains();
-          else setCurtainOpen(0);
-        }}
-        onPointerCancel={() => {
-          draggingRef.current = false;
-          if (!revealed) setCurtainOpen(0);
-        }}
-        style={{ touchAction: revealed ? 'auto' : 'none' }}
-        className="luxury-card relative min-h-[340px] w-full max-w-[390px] select-none overflow-hidden px-6 py-7"
-      >
+      <div className="luxury-card relative min-h-[320px] w-full max-w-[400px] overflow-hidden px-6 py-7">
         <CornerFiligrees />
 
         <div className="relative z-[1] flex flex-col items-center">
@@ -134,37 +101,50 @@ export default function Stage8ClosingDua({
           </div>
 
           {ameenCount > 0 && (
-            <p className="mt-3 animate-pulse rounded-full border border-[#D4AF37]/45 bg-[#FAF6F0] px-3.5 py-1 text-[11px] font-medium text-[#0F2922]">
+            <p className="mt-3 rounded-full border border-[#D4AF37]/45 bg-[#FAF6F0] px-3.5 py-1 text-[11px] font-medium text-[#0F2922]">
               Ameen — May Allah accept &amp; bless you with Noor
             </p>
           )}
         </div>
 
-        {/* Pleated Golden Ornamental Curtains */}
-        {!revealed && (
+        {/* Pleated Ornamental Curtains + Central Crescent Clasp */}
+        <div
+          aria-hidden={revealed}
+          className={`absolute inset-0 z-[5] flex transition-opacity duration-700 ${
+            revealed ? 'pointer-events-none opacity-0' : 'opacity-100'
+          }`}
+        >
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[5] flex"
-          >
-            <div
-              className="h-full w-1/2 border-r border-[#F3E5AB] transition-transform duration-200"
-              style={{
-                transform: `translateX(-${curtainShift}%)`,
-                background:
-                  'repeating-linear-gradient(90deg, #0F2922 0px, #194237 16px, #A6821E 20px, #0F2922 32px)',
-              }}
-            />
-            <div
-              className="h-full w-1/2 border-l border-[#F3E5AB] transition-transform duration-200"
-              style={{
-                transform: `translateX(${curtainShift}%)`,
-                background:
-                  'repeating-linear-gradient(90deg, #0F2922 0px, #A6821E 12px, #194237 18px, #0F2922 32px)',
-              }}
-            />
-          </div>
-        )}
+            className="h-full w-1/2 border-r border-[#F3E5AB] transition-transform duration-700 ease-out"
+            style={{
+              transform: revealed ? 'translateX(-100%)' : 'translateX(0%)',
+              background:
+                'repeating-linear-gradient(90deg, #0F2922 0px, #194237 16px, #A6821E 20px, #0F2922 32px)',
+            }}
+          />
+          <div
+            className="h-full w-1/2 border-l border-[#F3E5AB] transition-transform duration-700 ease-out"
+            style={{
+              transform: revealed ? 'translateX(100%)' : 'translateX(0%)',
+              background:
+                'repeating-linear-gradient(90deg, #0F2922 0px, #A6821E 12px, #194237 18px, #0F2922 32px)',
+            }}
+          />
+
+          {!revealed && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <button
+                type="button"
+                onClick={handlePartCurtains}
+                aria-label="Tap crescent clasp to part curtains and reveal closing Dua"
+                className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#FFF3BE] bg-gradient-to-br from-[#F3E5AB] via-[#D4AF37] to-[#9E7718] text-[#0F2922] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition active:scale-95"
+              >
+                <MoonStar className="h-6 w-6" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,21 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
 import MehfilCoachMark from '../MehfilCoachMark';
 import { CornerFiligrees } from '../../guest/CornerFiligrees';
 
 interface Stage4DateScratchProps {
   displayDate: string;
   hijriDate: string;
-  onComplete: () => void;
+  onReveal: () => void;
 }
 
-/** Stage 4: Champagne-gold geometric foil scratch card revealing Gregorian & Hijri date (>=45%). */
+/** Chapter 4: Champagne-gold geometric foil scratch card revealing Gregorian & Hijri dates. */
 export default function Stage4DateScratch({
   displayDate,
   hijriDate,
-  onComplete,
+  onReveal,
 }: Stage4DateScratchProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scratchingRef = useRef(false);
@@ -47,7 +46,6 @@ export default function Stage4DateScratch({
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Islamic geometric diamond lattice lines
     ctx.strokeStyle = 'rgba(15, 41, 34, 0.16)';
     ctx.lineWidth = 1;
     for (let x = -h; x < w + h; x += 24) {
@@ -94,6 +92,7 @@ export default function Stage4DateScratch({
       if (typeof navigator !== 'undefined' && navigator.vibrate) {
         navigator.vibrate([25, 35, 25]);
       }
+      onReveal();
     }
   }
 
@@ -120,7 +119,11 @@ export default function Stage4DateScratch({
   }
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center px-5">
+    <section
+      id="mehfil-stage-3"
+      data-stage-idx="3"
+      className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10"
+    >
       <div className="luxury-card">
         <CornerFiligrees />
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0F2922]">
@@ -183,18 +186,7 @@ export default function Stage4DateScratch({
           </div>
           <span>{cleared ? 'Revealed!' : `${pct}%`}</span>
         </div>
-
-        {cleared && (
-          <button
-            type="button"
-            onClick={onComplete}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#0F2922] px-5 py-2 text-xs font-semibold text-[#F3E5AB] shadow-md transition hover:brightness-110"
-          >
-            Meet Speakers
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        )}
       </div>
-    </div>
+    </section>
   );
 }

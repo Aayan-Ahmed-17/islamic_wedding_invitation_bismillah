@@ -2,20 +2,22 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface MehfilThreeCanvasProps {
-  currentStage: number;
+  unlocked: boolean;
   burstCounter: number;
 }
 
-/** Persistent Three.js atmospheric WebGL canvas: Noor dust, Islamic 8-point starfield & bursts. */
+/** Persistent Three.js atmospheric canvas synced with vertical scroll via GSAP ScrollTrigger. */
 export default function MehfilThreeCanvas({
-  currentStage,
+  unlocked,
   burstCounter,
 }: MehfilThreeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stageRef = useRef(currentStage);
-  stageRef.current = currentStage;
   const triggerBurstRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -24,6 +26,7 @@ export default function MehfilThreeCanvas({
 
     let rafId = 0;
     let renderer: THREE.WebGLRenderer | null = null;
+    const scrollState = { progress: 0 };
 
     try {
       const scene = new THREE.Scene();
@@ -33,7 +36,7 @@ export default function MehfilThreeCanvas({
         0.1,
         100,
       );
-      camera.position.z = 11;
+      camera.position.z = 11.5;
 
       renderer = new THREE.WebGLRenderer({
         canvas,
@@ -45,7 +48,7 @@ export default function MehfilThreeCanvas({
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       // Floating Golden Noor Particles
-      const noorCount = 130;
+      const noorCount = 120;
       const noorGeo = new THREE.BufferGeometry();
       const noorPos = new Float32Array(noorCount * 3);
       for (let i = 0; i < noorCount; i++) {
@@ -67,16 +70,16 @@ export default function MehfilThreeCanvas({
 
       // Subtle Islamic 8-Pointed Geometric Star (Rub el Hizb) Wireframe
       const starGroup = new THREE.Group();
-      const sqGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(5.6, 5.6));
+      const sqGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(5.8, 5.8));
       const sqMat = new THREE.LineBasicMaterial({
         color: 0xd4af37,
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.2,
       });
       const sq1 = new THREE.LineSegments(sqGeo, sqMat);
       const sq2 = new THREE.LineSegments(sqGeo, sqMat);
       sq2.rotation.z = Math.PI / 4;
-      const innerGeo = new THREE.EdgesGeometry(new THREE.RingGeometry(2.1, 2.15, 8));
+      const innerGeo = new THREE.EdgesGeometry(new THREE.RingGeometry(2.15, 2.2, 8));
       const innerRing = new THREE.LineSegments(innerGeo, sqMat);
       starGroup.add(sq1, sq2, innerRing);
       starGroup.position.z = -2.5;
@@ -124,24 +127,34 @@ export default function MehfilThreeCanvas({
         burstLife = 1;
       };
 
+      const st = ScrollTrigger.create({
+        trigger: '#mehfil-scroll-root',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.6,
+        onUpdate: (self) => {
+          scrollState.progress = self.progress;
+        },
+      });
+
       const onResize = () => {
         if (!renderer) return;
         camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
         camera.updateProjectionMatrix();
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(window.innerWidth, window.innerHeight);
+        ScrollTrigger.refresh();
       };
       window.addEventListener('resize', onResize);
 
       const animate = () => {
         rafId = requestAnimationFrame(animate);
 
-        // Smooth camera depth & starfield spin modulated by current stage
-        const targetZ = 11 - stageRef.current * 0.35;
-        camera.position.z += (targetZ - camera.position.z) * 0.06;
+        const targetZ = 11.5 - scrollState.progress * 2.4;
+        camera.position.z += (targetZ - camera.position.z) * 0.08;
 
-        starGroup.rotation.z += 0.0012;
-        starGroup.rotation.y = Math.sin(Date.now() * 0.0004) * 0.18;
+        starGroup.rotation.z = scrollState.progress * Math.PI * 0.6 + Date.now() * 0.00012;
+        starGroup.rotation.y = Math.sin(Date.now() * 0.0004) * 0.16;
 
         const nAttr = noorPoints.geometry.attributes.position as THREE.BufferAttribute;
         const nArr = nAttr.array as Float32Array;
@@ -150,7 +163,7 @@ export default function MehfilThreeCanvas({
           if (nArr[i + 1] > 9) nArr[i + 1] = -9;
         }
         nAttr.needsUpdate = true;
-        noorPoints.rotation.y += 0.0007;
+        noorPoints.rotation.y += 0.0006;
 
         if (burstLife > 0) {
           const bAttr = burstPoints.geometry.attributes.position as THREE.BufferAttribute;
@@ -174,6 +187,7 @@ export default function MehfilThreeCanvas({
       return () => {
         cancelAnimationFrame(rafId);
         window.removeEventListener('resize', onResize);
+        st.kill();
         noorGeo.dispose();
         noorMat.dispose();
         sqGeo.dispose();
@@ -187,6 +201,10 @@ export default function MehfilThreeCanvas({
       return undefined;
     }
   }, []);
+
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [unlocked]);
 
   useEffect(() => {
     if (burstCounter > 0 && triggerBurstRef.current) {

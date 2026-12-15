@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { EventRecord } from '@/lib/event-types';
 import { parseScheduleJson } from '@/lib/event-utils';
@@ -15,11 +16,13 @@ import Stage6Timeline from './stages/Stage6Timeline';
 import Stage7VenueMap from './stages/Stage7VenueMap';
 import Stage8ClosingDua from './stages/Stage8ClosingDua';
 
+gsap.registerPlugin(ScrollTrigger);
+
 interface MehfilExperienceProps {
   event: EventRecord;
 }
 
-const STAGE_LABELS = [
+const CHAPTER_LABELS = [
   'Seal',
   'Bismillah',
   'Arch',
@@ -27,40 +30,84 @@ const STAGE_LABELS = [
   'Speakers',
   'Schedule',
   'Venue',
-  'Closing Dua',
+  'Dua',
 ] as const;
 
-/** 8-stage 100dvh interactive 3D Mehfil-e-Naat & Bayan experience (zero admin UI). */
+/** Single vertical scrolling 3D Mehfil-e-Naat & Bayan luxury invitation (zero admin UI). */
 export default function MehfilExperience({ event }: MehfilExperienceProps) {
-  const [currentStage, setCurrentStage] = useState(0);
-  const [maxUnlocked, setMaxUnlocked] = useState(0);
+  const [envelopeOpened, setEnvelopeOpened] = useState(false);
+  const [activeChapter, setActiveChapter] = useState(0);
   const [burstCounter, setBurstCounter] = useState(0);
   const [audioOn, setAudioOn] = useState(false);
 
-  const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
-
   const scheduleSlots = parseScheduleJson(event.schedule_json);
 
-  // Lock 100dvh viewport on mount so mobile overscroll doesn't disrupt gestures
+  // Lock page only while the opening envelope wax seal is still closed
   useEffect(() => {
-    document.documentElement.classList.add('scroll-locked');
-    document.body.classList.add('scroll-locked');
+    const locked = !envelopeOpened;
+    document.documentElement.classList.toggle('scroll-locked', locked);
+    document.body.classList.toggle('scroll-locked', locked);
     return () => {
       document.documentElement.classList.remove('scroll-locked');
       document.body.classList.remove('scroll-locked');
     };
-  }, []);
+  }, [envelopeOpened]);
 
-  // GSAP entrance transition whenever stage changes
+  // Animate each vertical chapter gently into view on scroll & track active dot
   useEffect(() => {
-    if (!stageContainerRef.current) return;
-    gsap.fromTo(
-      stageContainerRef.current,
-      { opacity: 0, y: 18, scale: 0.98 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'power2.out' },
-    );
-  }, [currentStage]);
+    if (!envelopeOpened) return;
+
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.mehfil-section'));
+    const animations: gsap.core.Tween[] = [];
+
+    for (const sec of sections) {
+      if (sec.dataset.stageIdx === '0') continue;
+      animations.push(
+        gsap.fromTo(
+          sec,
+          { opacity: 0.25, y: 26 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.55,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: sec,
+              start: 'top 84%',
+              once: true,
+            },
+          },
+        ),
+      );
+    }
+
+    const io =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  const idx = Number(entry.target.getAttribute('data-stage-idx') || 0);
+                  setActiveChapter(idx);
+                }
+              }
+            },
+            { threshold: 0.48 },
+          )
+        : null;
+
+    if (io) sections.forEach((s) => io.observe(s));
+
+    return () => {
+      animations.forEach((t) => t.kill());
+      io?.disconnect();
+    };
+  }, [envelopeOpened]);
+
+  const triggerBurst = useCallback(() => {
+    setBurstCounter((c) => c + 1);
+  }, []);
 
   const playChime = useCallback(() => {
     const ctx = audioCtxRef.current;
@@ -81,13 +128,6 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
     });
   }, [audioOn]);
 
-  function advanceTo(nextStage: number): void {
-    setBurstCounter((c) => c + 1);
-    playChime();
-    setMaxUnlocked((m) => Math.max(m, nextStage));
-    setCurrentStage(nextStage);
-  }
-
   function toggleAudio(): void {
     const AudioCtor =
       window.AudioContext ||
@@ -98,12 +138,30 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
     setAudioOn((v) => !v);
   }
 
+  function handleEnvelopeOpen(): void {
+    triggerBurst();
+    playChime();
+    setEnvelopeOpened(true);
+    setTimeout(() => {
+      document.getElementById('mehfil-stage-1')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 180);
+  }
+
+  function scrollToChapter(idx: number): void {
+    if (!envelopeOpened && idx > 0) return;
+    document.getElementById(`mehfil-stage-${idx}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
+  }
+
   return (
-    <div
-      className="relative h-dvh w-full overflow-hidden bg-gradient-to-b from-[#FAF6F0] via-[#F7F1E7] to-[#EFE6D8] text-[#352A22]"
-    >
+    <div className="relative min-h-dvh bg-gradient-to-b from-[#FAF6F0] via-[#F7F1E7] to-[#EFE6D8] text-[#352A22]">
       <div className="paper-grain" aria-hidden="true" />
-      <MehfilThreeCanvas currentStage={currentStage} burstCounter={burstCounter} />
+      <MehfilThreeCanvas unlocked={envelopeOpened} burstCounter={burstCounter} />
 
       {/* Top Centered Header (Zero Customize/Edit/Admin UI) */}
       <header className="invite-top-bar">
@@ -126,94 +184,113 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
         <div className="w-[38px]" aria-hidden="true" />
       </header>
 
-      {/* 8-Step Progress Stepper */}
+      {/* Right-Edge Vertical Chapter Stepper */}
       <nav
-        aria-label="Invitation stages"
-        className="fixed right-2.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#FAF6F0]/80 px-1.5 py-2.5 shadow-sm backdrop-blur"
+        aria-label="Invitation sections"
+        className="fixed right-2.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#FAF6F0]/85 px-1.5 py-2.5 shadow-sm backdrop-blur"
       >
-        {STAGE_LABELS.map((label, idx) => {
-          const unlocked = idx <= maxUnlocked;
-          const active = idx === currentStage;
+        {CHAPTER_LABELS.map((label, idx) => {
+          const enabled = envelopeOpened || idx === 0;
+          const active = idx === activeChapter;
           return (
             <button
               key={label}
               type="button"
-              disabled={!unlocked}
-              aria-label={`Stage ${idx + 1}: ${label}`}
-              title={unlocked ? label : `Complete previous gesture to unlock ${label}`}
-              onClick={() => {
-                if (unlocked) setCurrentStage(idx);
-              }}
+              disabled={!enabled}
+              aria-label={label}
+              title={label}
+              onClick={() => scrollToChapter(idx)}
               className={`h-2.5 w-2.5 rounded-full border transition-all ${
                 active
                   ? 'scale-125 border-[#0F2922] bg-[#0F2922] ring-2 ring-[#D4AF37]/50'
-                  : unlocked
-                    ? 'border-[#A6821E] bg-[#D4AF37]'
-                    : 'cursor-not-allowed border-[#D4AF37]/45 bg-transparent opacity-50'
+                  : enabled
+                    ? 'border-[#A6821E] bg-[#D4AF37]/75'
+                    : 'cursor-not-allowed border-[#D4AF37]/40 bg-transparent opacity-45'
               }`}
             />
           );
         })}
       </nav>
 
-      {/* Active Stage Viewport */}
-      <main
-        ref={stageContainerRef}
-        className="relative z-20 flex h-full w-full items-center justify-center pb-6 pt-16"
-      >
-        {currentStage === 0 && (
-          <Stage1Seal
-            sealMonogram={event.seal_monogram}
-            eventTitle={event.event_title}
-            onComplete={() => advanceTo(1)}
-          />
-        )}
-        {currentStage === 1 && <Stage2Bismillah onComplete={() => advanceTo(2)} />}
-        {currentStage === 2 && (
-          <Stage3Arch
-            eventTitle={event.event_title}
-            hostName={event.host_name}
-            onComplete={() => advanceTo(3)}
-          />
-        )}
-        {currentStage === 3 && (
-          <Stage4DateScratch
-            displayDate={event.display_date}
-            hijriDate={event.hijri_date}
-            onComplete={() => advanceTo(4)}
-          />
-        )}
-        {currentStage === 4 && (
-          <Stage5Speakers
-            speaker1Name={event.speaker_1_name}
-            speaker1Role={event.speaker_1_role}
-            speaker2Name={event.speaker_2_name}
-            speaker2Role={event.speaker_2_role}
-            onComplete={() => advanceTo(5)}
-          />
-        )}
-        {currentStage === 5 && (
-          <Stage6Timeline slots={scheduleSlots} onComplete={() => advanceTo(6)} />
-        )}
-        {currentStage === 6 && (
-          <Stage7VenueMap
-            venueName={event.venue_name}
-            venueAddress={event.venue_address}
-            googleMapsUrl={event.google_maps_url}
-            onComplete={() => advanceTo(7)}
-          />
-        )}
-        {currentStage === 7 && (
-          <Stage8ClosingDua
-            slug={event.slug}
-            closingMessage={event.closing_message}
-            closingDuaArabic={event.closing_dua_arabic}
-            closingDuaTranslation={event.closing_dua_translation}
-            onAmeenBurst={() => {
-              setBurstCounter((c) => c + 1);
-              playChime();
-            }}
-          />
+      {/* Single Continuous Vertical Scrolling Page */}
+      <main id="mehfil-scroll-root" className="relative z-20 mx-auto w-full max-w-lg pb-8">
+        <Stage1Seal
+          sealMonogram={event.seal_monogram}
+          eventTitle={event.event_title}
+          onComplete={handleEnvelopeOpen}
+        />
+
+        {envelopeOpened && (
+          <div className="space-y-4">
+            <Stage2Bismillah
+              onIlluminate={() => {
+                triggerBurst();
+                playChime();
+              }}
+            />
+
+            <Stage3Arch
+              eventTitle={event.event_title}
+              hostName={event.host_name}
+              onOpen={() => {
+                triggerBurst();
+                playChime();
+              }}
+            />
+
+            <Stage4DateScratch
+              displayDate={event.display_date}
+              hijriDate={event.hijri_date}
+              onReveal={() => {
+                triggerBurst();
+                playChime();
+              }}
+            />
+
+            <Stage5Speakers
+              speaker1Name={event.speaker_1_name}
+              speaker1Role={event.speaker_1_role}
+              speaker2Name={event.speaker_2_name}
+              speaker2Role={event.speaker_2_role}
+              onBothFlipped={() => {
+                triggerBurst();
+                playChime();
+              }}
+            />
+
+            <Stage6Timeline
+              slots={scheduleSlots}
+              onUnfold={() => {
+                triggerBurst();
+                playChime();
+              }}
+            />
+
+            <Stage7VenueMap
+              venueName={event.venue_name}
+              venueAddress={event.venue_address}
+              googleMapsUrl={event.google_maps_url}
+              onOpenMapCard={() => {
+                triggerBurst();
+                playChime();
+              }}
+            />
+
+            <Stage8ClosingDua
+              slug={event.slug}
+              closingMessage={event.closing_message}
+              closingDuaArabic={event.closing_dua_arabic}
+              closingDuaTranslation={event.closing_dua_translation}
+              onCurtainOpen={() => {
+                triggerBurst();
+                playChime();
+              }}
+              onAmeenBurst={() => {
+                triggerBurst();
+                playChime();
+              }}
+            />
+          </div>
         )}
       </main>
     </div>

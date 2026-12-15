@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronRight, Mic, Sparkles } from 'lucide-react';
+import { Mic, Sparkles } from 'lucide-react';
 import MehfilCoachMark from '../MehfilCoachMark';
 
 interface Stage5SpeakersProps {
@@ -9,16 +9,16 @@ interface Stage5SpeakersProps {
   speaker1Role: string;
   speaker2Name: string;
   speaker2Role: string;
-  onComplete: () => void;
+  onBothFlipped: () => void;
 }
 
-/** Stage 5: Two floating 3D circular gold-rimmed medallions flipped independently on tap. */
+/** Chapter 5: Two floating 3D circular gold-rimmed medallions flipped independently on tap. */
 export default function Stage5Speakers({
   speaker1Name,
   speaker1Role,
   speaker2Name,
   speaker2Role,
-  onComplete,
+  onBothFlipped,
 }: Stage5SpeakersProps) {
   const [flipped1, setFlipped1] = useState(false);
   const [flipped2, setFlipped2] = useState(false);
@@ -26,15 +26,22 @@ export default function Stage5Speakers({
   const bothFlipped = flipped1 && flipped2;
 
   function flip(which: 1 | 2): void {
-    if (which === 1) setFlipped1((v) => !v);
-    else setFlipped2((v) => !v);
+    const next1 = which === 1 ? !flipped1 : flipped1;
+    const next2 = which === 2 ? !flipped2 : flipped2;
+    setFlipped1(next1);
+    setFlipped2(next2);
+    if (next1 && next2) onBothFlipped();
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(25);
     }
   }
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center px-5 text-center">
+    <section
+      id="mehfil-stage-4"
+      data-stage-idx="4"
+      className="mehfil-section flex w-full flex-col items-center justify-center px-5 py-10 text-center"
+    >
       {!bothFlipped && (
         <div className="mb-3">
           <MehfilCoachMark text="Tap medallions to flip" gesture="flip" />
@@ -78,7 +85,7 @@ export default function Stage5Speakers({
             >
               {/* Front Face */}
               <div
-                className="absolute inset-0 flex flex-col items-center justify-center rounded-full border-2 border-[#D4AF37] bg-gradient-to-br from-[#0F2922] via-[#153A30] to-[#0B1E19] p-4 shadow-[0_18px_40px_rgba(15,41,34,0.35)]"
+                className="absolute inset-0 flex flex-col items-center justify-center rounded-full border-2 border-[#D4AF37] bg-gradient-to-br from-[#0F2922] via-[#153A30] to-[#0B1E19] p-4 shadow-[0_18px_40px_rgba(15,41,34,0.3)]"
                 style={{ backfaceVisibility: 'hidden' }}
               >
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#F3E5AB]">
@@ -112,17 +119,6 @@ export default function Stage5Speakers({
           </div>
         ))}
       </div>
-
-      {bothFlipped && (
-        <button
-          type="button"
-          onClick={onComplete}
-          className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#0F2922] px-5 py-2.5 text-xs font-semibold text-[#F3E5AB] shadow-md transition hover:brightness-110"
-        >
-          View Gathering Schedule
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      )}
-    </div>
+    </section>
   );
 }
