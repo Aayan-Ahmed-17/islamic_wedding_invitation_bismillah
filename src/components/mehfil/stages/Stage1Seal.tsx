@@ -7,6 +7,7 @@ import MehfilCoachMark from '../MehfilCoachMark';
 interface Stage1SealProps {
   sealMonogram: string;
   eventTitle: string;
+  coupleNames?: string;
   onComplete: () => void;
 }
 
@@ -14,6 +15,7 @@ interface Stage1SealProps {
 export default function Stage1Seal({
   sealMonogram,
   eventTitle,
+  coupleNames,
   onComplete,
 }: Stage1SealProps) {
   const [broken, setBroken] = useState(false);
@@ -64,7 +66,12 @@ export default function Stage1Seal({
         <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A6821E]">
           You Are Invited
         </p>
-        <p className="font-serif-luxury mt-1 text-lg italic text-[#352A22]">
+        {coupleNames ? (
+          <p className="font-serif-luxury gold-gradient-text mt-1 text-2xl font-bold">
+            {coupleNames}
+          </p>
+        ) : null}
+        <p className="font-serif-luxury mt-1 text-base italic text-[#352A22]">
           An Evening of Noor, Naat &amp; Sacred Remembrance
         </p>
       </div>
@@ -85,6 +92,11 @@ export default function Stage1Seal({
             <p className="font-serif-luxury mt-1 text-sm font-semibold text-[#0F2922]">
               {eventTitle}
             </p>
+            {coupleNames ? (
+              <p className="font-serif-luxury mt-0.5 text-xs font-medium text-[#A6821E]">
+                {coupleNames}
+              </p>
+            ) : null}
           </div>
 
           {/* 3D Top Envelope Flap (clipped inside envelope bounds when closed, fades out on open) */}

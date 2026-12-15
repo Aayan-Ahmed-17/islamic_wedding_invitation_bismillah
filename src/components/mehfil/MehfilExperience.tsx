@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { EventRecord } from '@/lib/event-types';
-import { parseScheduleJson } from '@/lib/event-utils';
+import { formatEventCoupleNames, parseScheduleJson } from '@/lib/event-utils';
 import MehfilBackdropDecor from './MehfilBackdropDecor';
 import MehfilThreeCanvas from './MehfilThreeCanvas';
 import Stage1Seal from './stages/Stage1Seal';
@@ -83,6 +83,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
   const lastTouchYRef = useRef(0);
 
   const scheduleSlots = parseScheduleJson(event.schedule_json);
+  const coupleNames = formatEventCoupleNames(event.bride_name, event.groom_name);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -293,6 +294,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
         <Stage1Seal
           sealMonogram={event.seal_monogram}
           eventTitle={event.event_title}
+          coupleNames={coupleNames}
           onComplete={() => unlockChapter(1, 450)}
         />
 
@@ -305,6 +307,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
             <Stage3Arch
               eventTitle={event.event_title}
               hostName={event.host_name}
+              coupleNames={coupleNames}
               onOpen={() => unlockChapter(3, 950)}
             />
           )}
@@ -346,6 +349,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
           {unlockedUpTo >= 7 && (
             <Stage8ClosingDua
               slug={event.slug}
+              coupleNames={coupleNames}
               closingMessage={event.closing_message}
               closingDuaArabic={event.closing_dua_arabic}
               closingDuaTranslation={event.closing_dua_translation}

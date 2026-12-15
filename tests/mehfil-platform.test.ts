@@ -18,6 +18,8 @@ const SAMPLE_EVENT: EventRecord = {
   status: 'active',
   event_title: 'Mehfil-e-Naat & Bayan',
   host_name: 'Hosted by Al-Madina Islamic Committee',
+  bride_name: 'Zoya Siddiqui',
+  groom_name: 'Aayan Ahmed',
   seal_monogram: 'ﷺ',
   event_date: '2026-12-20',
   display_date: 'Sunday, 20 December 2026',
@@ -67,6 +69,8 @@ describe('event-utils', () => {
       expired: true,
       slug: 'mehfil-e-naat-dec',
       event_title: 'Mehfil-e-Naat & Bayan',
+      bride_name: 'Zoya Siddiqui',
+      groom_name: 'Aayan Ahmed',
       display_date: 'Sunday, 20 December 2026',
       hijri_date: '10 Rajab 1448 AH',
     });
@@ -81,11 +85,12 @@ describe('event-utils', () => {
     assert.equal(slots[1].label, 'Bayan');
 
     const ics = buildEventIcsContent(SAMPLE_EVENT);
-    assert.match(ics, /SUMMARY:Mehfil-e-Naat & Bayan/);
+    assert.match(ics, /SUMMARY:Mehfil-e-Naat & Bayan — Zoya Siddiqui & Aayan Ahmed/);
     assert.match(ics, /LOCATION:3 Star Banquet/);
 
     const msg = buildEventHandoverMessage('https://digicard-studio.vercel.app/', SAMPLE_EVENT);
     assert.match(msg, /https:\/\/digicard-studio\.vercel\.app\/i\/mehfil-e-naat-dec/);
+    assert.match(msg, /Zoya Siddiqui & Aayan Ahmed/);
     assert.match(msg, /Allama Ahmed Raza/);
   });
 });

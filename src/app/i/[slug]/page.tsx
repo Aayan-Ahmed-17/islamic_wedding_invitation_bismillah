@@ -54,8 +54,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
     const ep = resolved.result.payload;
     const title = ep.expired ? ep.event_title : ep.event.event_title;
+    const bride = ep.expired ? ep.bride_name : ep.event.bride_name;
+    const groom = ep.expired ? ep.groom_name : ep.event.groom_name;
+    const couple = [bride, groom].map((s) => (s || '').trim()).filter(Boolean).join(' & ');
     return {
-      title: `${title} — Sacred Gathering Invitation`,
+      title: couple ? `${title} (${couple}) — Sacred Gathering Invitation` : `${title} — Sacred Gathering Invitation`,
       description: 'Bismillah. You are warmly invited to join this blessed Mehfil-e-Naat & Bayan.',
     };
   } catch {

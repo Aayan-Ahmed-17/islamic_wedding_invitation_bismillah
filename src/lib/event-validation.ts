@@ -40,6 +40,8 @@ export const eventMutationSchema = z
     status: z.enum(['active', 'draft', 'expired']),
     event_title: z.string().trim().min(1, 'Event title is required').max(140),
     host_name: z.string().trim().min(1, 'Host name is required').max(220),
+    bride_name: z.string().trim().max(120).optional().default(''),
+    groom_name: z.string().trim().max(120).optional().default(''),
     seal_monogram: z.string().trim().min(1, 'Seal monogram is required').max(16),
     event_date: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format'),
     display_date: z.string().trim().min(1, 'Display date is required').max(120),

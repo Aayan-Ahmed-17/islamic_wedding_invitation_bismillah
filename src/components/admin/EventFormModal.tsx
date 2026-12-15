@@ -25,6 +25,8 @@ interface EventFormState {
   status: EventStatus;
   event_title: string;
   host_name: string;
+  bride_name: string;
+  groom_name: string;
   seal_monogram: string;
   event_date: string;
   display_date: string;
@@ -78,6 +80,8 @@ function buildInitialState(initial: EventRecord | null, tzOffset: string): Event
       status: initial.status,
       event_title: initial.event_title,
       host_name: initial.host_name,
+      bride_name: initial.bride_name || '',
+      groom_name: initial.groom_name || '',
       seal_monogram: initial.seal_monogram,
       event_date: initial.event_date,
       display_date: initial.display_date,
@@ -102,6 +106,8 @@ function buildInitialState(initial: EventRecord | null, tzOffset: string): Event
     status: 'active',
     event_title: 'Mehfil-e-Naat & Bayan',
     host_name: 'Hosted by Al-Madina Islamic Committee',
+    bride_name: '',
+    groom_name: '',
     seal_monogram: 'ﷺ',
     event_date: defaultDate,
     display_date: formatEventDisplayDate(defaultDate),
@@ -306,6 +312,26 @@ export default function EventFormModal({
                   required
                   value={form.host_name}
                   onChange={(e) => setForm((p) => ({ ...p, host_name: e.target.value }))}
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="e-bride">Bride Name (Wedding Event)</label>
+                <input
+                  id="e-bride"
+                  value={form.bride_name}
+                  onChange={(e) => setForm((p) => ({ ...p, bride_name: e.target.value }))}
+                  placeholder="Optional — e.g. Zoya Siddiqui"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="e-groom">Groom Name (Wedding Event)</label>
+                <input
+                  id="e-groom"
+                  value={form.groom_name}
+                  onChange={(e) => setForm((p) => ({ ...p, groom_name: e.target.value }))}
+                  placeholder="Optional — e.g. Aayan Ahmed"
                   className={inputCls}
                 />
               </div>

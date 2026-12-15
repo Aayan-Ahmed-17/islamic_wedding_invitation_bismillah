@@ -10,6 +10,8 @@ export interface EventRecord {
   status: EventStatus;
   event_title: string;
   host_name: string;
+  bride_name: string;
+  groom_name: string;
   seal_monogram: string;
   event_date: string;
   display_date: string;
@@ -34,6 +36,8 @@ export interface ExpiredEventPublic {
   expired: true;
   slug: string;
   event_title: string;
+  bride_name: string;
+  groom_name: string;
   display_date: string;
   hijri_date: string;
 }

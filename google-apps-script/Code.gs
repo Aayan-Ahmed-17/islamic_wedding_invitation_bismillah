@@ -39,6 +39,8 @@ const HEADERS = [
   'expires_at',
   'created_at',
   'updated_at',
+  'bride_name',
+  'groom_name',
 ];
 
 /**
@@ -56,12 +58,18 @@ function ensureSheet_() {
   }
   const firstRowRange = sheet.getRange(1, 1, 1, HEADERS.length);
   const existing = firstRowRange.getValues()[0];
-  const needsHeader = existing.every(function (cell) {
-    return String(cell).trim() === '';
+  let changed = false;
+  const updatedHeaders = existing.map(function (cell, idx) {
+    const val = String(cell).trim();
+    if (!val) {
+      changed = true;
+      return HEADERS[idx];
+    }
+    return cell;
   });
-  if (needsHeader) {
+  if (changed) {
     firstRowRange.setNumberFormat('@');
-    firstRowRange.setValues([HEADERS]);
+    firstRowRange.setValues([updatedHeaders]);
     firstRowRange.setFontWeight('bold');
     sheet.setFrozenRows(1);
   }
@@ -136,6 +144,8 @@ function stripSensitiveForExpired_(record) {
     slug: record.slug,
     status: 'expired',
     event_title: record.event_title,
+    bride_name: record.bride_name || '',
+    groom_name: record.groom_name || '',
     display_date: record.display_date,
     hijri_date: record.hijri_date,
     expires_at: record.expires_at,

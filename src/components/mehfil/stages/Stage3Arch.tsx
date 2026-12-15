@@ -7,6 +7,7 @@ import MehfilCoachMark from '../MehfilCoachMark';
 interface Stage3ArchProps {
   eventTitle: string;
   hostName: string;
+  coupleNames?: string;
   onOpen: () => void;
 }
 
@@ -14,6 +15,7 @@ interface Stage3ArchProps {
 export default function Stage3Arch({
   eventTitle,
   hostName,
+  coupleNames,
   onOpen,
 }: Stage3ArchProps) {
   const [opened, setOpened] = useState(false);
@@ -52,10 +54,20 @@ export default function Stage3Arch({
           <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#A6821E]">
             In Reverence &amp; Love
           </p>
-          <h1 className="font-serif-luxury gold-gradient-text mt-2 text-3xl font-bold leading-tight">
+          <h1 className="font-serif-luxury gold-gradient-text mt-1.5 text-2xl font-bold leading-tight sm:text-3xl">
             {eventTitle}
           </h1>
-          <div className="mx-auto my-3 h-px w-32 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" />
+          {coupleNames ? (
+            <div className="mt-2 rounded-full border border-[#D4AF37]/45 bg-[#0F2922]/5 px-4 py-1">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6B5B4E]">
+                Celebrating the Wedding of
+              </p>
+              <p className="font-serif-luxury text-lg font-bold text-[#0F2922]">
+                {coupleNames}
+              </p>
+            </div>
+          ) : null}
+          <div className="mx-auto my-2.5 h-px w-32 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" />
           <p className="font-serif-luxury text-sm italic text-[#0F2922]">{hostName}</p>
         </div>
 

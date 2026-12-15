@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react';
 import type { ExpiredEventPublic } from '@/lib/event-types';
+import { formatEventCoupleNames } from '@/lib/event-utils';
 
 interface MehfilExpiredKeepsakeProps {
   data: ExpiredEventPublic;
@@ -7,6 +8,7 @@ interface MehfilExpiredKeepsakeProps {
 
 /** Serene Warm Ivory & Champagne Gold keepsake screen rendered when a Mehfil link expires. */
 export default function MehfilExpiredKeepsake({ data }: MehfilExpiredKeepsakeProps) {
+  const coupleNames = formatEventCoupleNames(data.bride_name, data.groom_name);
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#FAF6F0] px-5 py-12 text-center text-[#352A22]">
       <div className="paper-grain" aria-hidden="true" />
@@ -34,6 +36,11 @@ export default function MehfilExpiredKeepsake({ data }: MehfilExpiredKeepsakePro
         <h1 className="font-serif-luxury gold-gradient-text text-3xl font-semibold">
           {data.event_title}
         </h1>
+        {coupleNames ? (
+          <p className="font-serif-luxury mt-1 text-lg font-semibold text-[#0F2922]">
+            {coupleNames}
+          </p>
+        ) : null}
         <p className="font-serif-luxury mt-2 text-xs font-medium tracking-wide text-[#0F2922]">
           {data.display_date} &bull; {data.hijri_date}
         </p>

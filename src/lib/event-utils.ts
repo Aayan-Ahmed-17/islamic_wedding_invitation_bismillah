@@ -71,9 +71,19 @@ export function stripSensitiveEventFields(record: EventRecord): ExpiredEventPubl
     expired: true,
     slug: record.slug,
     event_title: record.event_title,
+    bride_name: record.bride_name || '',
+    groom_name: record.groom_name || '',
     display_date: record.display_date,
     hijri_date: record.hijri_date,
   };
+}
+
+/** Format bride & groom names cleanly when one or both are present. */
+export function formatEventCoupleNames(brideName: string, groomName: string): string {
+  const b = (brideName || '').trim();
+  const g = (groomName || '').trim();
+  if (b && g) return `${b} & ${g}`;
+  return b || g;
 }
 
 /** Parse schedule_json safely into 4 timeline slots, falling back to defaults. */
@@ -137,8 +147,11 @@ export function buildEventIcsContent(event: EventRecord): string {
   const dtStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 
   const scheduleSummary = slots.map((s) => `${s.label}: ${s.time}`).join(' | ');
-  const description = `${event.host_name}. ${event.speaker_1_role}: ${event.speaker_1_name} | ${event.speaker_2_role}: ${event.speaker_2_name}. ${scheduleSummary}`;
+  const couple = formatEventCoupleNames(event.bride_name, event.groom_name);
+  const coupleLine = couple ? `Wedding Celebration of ${couple}. ` : '';
+  const description = `${coupleLine}${event.host_name}. ${event.speaker_1_role}: ${event.speaker_1_name} | ${event.speaker_2_role}: ${event.speaker_2_name}. ${scheduleSummary}`;
   const location = [event.venue_name, event.venue_address].filter(Boolean).join(', ');
+  const summary = couple ? `${event.event_title} — ${couple}` : event.event_title;
 
   return [
     'BEGIN:VCALENDAR',
@@ -151,7 +164,7 @@ export function buildEventIcsContent(event: EventRecord): string {
     `DTSTAMP:${dtStamp}`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
-    `SUMMARY:${escapeIcs(event.event_title)}`,
+    `SUMMARY:${escapeIcs(summary)}`,
     `DESCRIPTION:${escapeIcs(description)}`,
     `LOCATION:${escapeIcs(location)}`,
     'END:VEVENT',
@@ -164,9 +177,10 @@ export function buildEventHandoverMessage(siteUrl: string, event: EventRecord): 
   const cleanBase = siteUrl.replace(/\/+$/, '');
   const liveUrl = `${cleanBase}/i/${event.slug}`;
   const expiryNote = event.expires_at ? event.expires_at.slice(0, 10) : 'the day after the gathering';
+  const couple = formatEventCoupleNames(event.bride_name, event.groom_name);
   return [
     `Assalamu Alaikum Wa Rahmatullahi Wa Barakatuh ✨`,
-    `Your luxury 3D invitation for *${event.event_title}* is now live:`,
+    `Your luxury 3D invitation for *${event.event_title}*${couple ? ` (${couple})` : ''} is now live:`,
     ``,
     `🔗 *Invitation Link:* ${liveUrl}`,
     `📅 *Date:* ${event.display_date} (${event.hijri_date})`,

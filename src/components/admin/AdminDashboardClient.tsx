@@ -22,7 +22,7 @@ import {
   getDaysUntilExpiry,
   isWeddingExpired,
 } from '@/lib/wedding-utils';
-import { buildEventHandoverMessage, isEventExpired } from '@/lib/event-utils';
+import { buildEventHandoverMessage, formatEventCoupleNames, isEventExpired } from '@/lib/event-utils';
 import WeddingFormModal from './WeddingFormModal';
 import EventFormModal from './EventFormModal';
 
@@ -446,6 +446,11 @@ export default function AdminDashboardClient({
                   <h2 className="font-serif-luxury mt-3 text-xl font-semibold text-[#0F2922]">
                     {ev.event_title}
                   </h2>
+                  {(ev.bride_name || ev.groom_name) && (
+                    <p className="mt-0.5 text-xs font-semibold text-[#352A22]">
+                      Wedding of {formatEventCoupleNames(ev.bride_name, ev.groom_name)}
+                    </p>
+                  )}
                   <p className="mt-0.5 text-xs font-medium text-[#A6821E]">{ev.host_name}</p>
                   <p className="mt-1 text-xs text-[#6B5B4E]">
                     {ev.display_date} &bull; {ev.hijri_date}
