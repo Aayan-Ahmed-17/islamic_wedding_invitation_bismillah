@@ -1,7 +1,9 @@
 import { headers } from 'next/headers';
 import { isAdminAuthenticated } from '@/lib/auth';
 import { fetchAdminWeddings } from '@/lib/sheets';
+import { fetchAdminEvents, isEventsBridgeConfigured } from '@/lib/events-sheets';
 import type { WeddingRecord } from '@/lib/types';
+import type { EventRecord } from '@/lib/event-types';
 import AdminDashboardClient from '@/components/admin/AdminDashboardClient';
 import AdminLoginForm from '@/components/admin/AdminLoginForm';
 
@@ -42,21 +44,38 @@ export default async function AdminPage() {
     return <AdminLoginForm brandName={brandName} />;
   }
 
-  let initialWeddings: WeddingRecord[] = [];
-  let initialError = '';
-  try {
-    initialWeddings = await fetchAdminWeddings();
-  } catch (err) {
-    initialError =
-      err instanceof Error
-        ? err.message
-        : 'Could not connect to Google Apps Script. Check APPS_SCRIPT_URL and APPS_SCRIPT_SECRET.';
-  }
+  const eventsConfigured = isEventsBridgeConfigured();
+
+  const [weddingsResult, eventsResult] = await Promise.allSettled([
+    fetchAdminWeddings(),
+    eventsConfigured ? fetchAdminEvents() : Promise.resolve<EventRecord[]>([]),
+  ]);
+
+  const initialWeddings: WeddingRecord[] =
+    weddingsResult.status === 'fulfilled' ? weddingsResult.value : [];
+  const initialError =
+    weddingsResult.status === 'rejected'
+      ? weddingsResult.reason instanceof Error
+        ? weddingsResult.reason.message
+        : 'Could not connect to Weddings Google Apps Script.'
+      : '';
+
+  const initialEvents: EventRecord[] =
+    eventsResult.status === 'fulfilled' ? eventsResult.value : [];
+  const eventsError =
+    eventsResult.status === 'rejected'
+      ? eventsResult.reason instanceof Error
+        ? eventsResult.reason.message
+        : 'Could not connect to Events Google Apps Script.'
+      : '';
 
   return (
     <AdminDashboardClient
       initialWeddings={initialWeddings}
       initialError={initialError}
+      initialEvents={initialEvents}
+      eventsConfigured={eventsConfigured}
+      eventsError={eventsError}
       brandName={brandName}
       siteUrl={siteUrl}
       defaultTzOffset={defaultTzOffset}

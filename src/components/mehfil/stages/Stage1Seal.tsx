@@ -1,0 +1,118 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import gsap from 'gsap';
+import MehfilCoachMark from '../MehfilCoachMark';
+
+interface Stage1SealProps {
+  sealMonogram: string;
+  eventTitle: string;
+  onComplete: () => void;
+}
+
+/** Stage 1: Sealed 3D luxury envelope + raised wax seal broken by tap. */
+export default function Stage1Seal({
+  sealMonogram,
+  eventTitle,
+  onComplete,
+}: Stage1SealProps) {
+  const [broken, setBroken] = useState(false);
+  const flapRef = useRef<HTMLDivElement | null>(null);
+  const cardLiftRef = useRef<HTMLDivElement | null>(null);
+
+  function handleBreak(): void {
+    if (broken) return;
+    setBroken(true);
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(40);
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        onComplete();
+      },
+    });
+    if (flapRef.current) {
+      tl.to(flapRef.current, {
+        rotateX: 175,
+        duration: 0.65,
+        ease: 'power2.inOut',
+      });
+    }
+    if (cardLiftRef.current) {
+      tl.to(
+        cardLiftRef.current,
+        {
+          y: -48,
+          opacity: 1,
+          duration: 0.55,
+          ease: 'power3.out',
+        },
+        '-=0.25',
+      );
+    }
+  }
+
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center px-5">
+      <div className="mb-4">
+        <MehfilCoachMark text="Tap seal to open" gesture="tap" dismissed={broken} />
+      </div>
+
+      {/* 3D Luxury Envelope */}
+      <div
+        className="relative w-full max-w-[340px]"
+        style={{ perspective: '1200px' }}
+      >
+        <div className="relative h-[235px] w-full rounded-2xl border-2 border-[#D4AF37]/70 bg-gradient-to-br from-[#0F2922] via-[#13352B] to-[#0A1D18] p-5 shadow-[0_24px_60px_rgba(15,41,34,0.45)]">
+          {/* Embossed Gold Filigree Border */}
+          <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#D4AF37]/45" />
+
+          {/* Rising Inner Ivory Card */}
+          <div
+            ref={cardLiftRef}
+            className="pointer-events-none absolute inset-x-5 top-5 z-[1] rounded-xl border border-[#D4AF37]/60 bg-[#FAF6F0] px-4 py-4 text-center opacity-0 shadow-lg"
+          >
+            <p className="font-amiri text-base font-bold text-[#A6821E]" dir="rtl">
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </p>
+            <p className="font-serif-luxury mt-1 text-sm font-semibold text-[#0F2922]">
+              {eventTitle}
+            </p>
+          </div>
+
+          {/* 3D Top Envelope Flap */}
+          <div
+            ref={flapRef}
+            className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[132px] origin-top rounded-t-2xl border-b border-[#D4AF37]/65 bg-gradient-to-b from-[#173E33] to-[#0F2922] shadow-md"
+            style={{
+              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+              transformStyle: 'preserve-3d',
+            }}
+          />
+
+          {/* Bottom Pocket Hint */}
+          <div className="absolute inset-x-0 bottom-4 z-[1] text-center">
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3E5AB]/80">
+              Sacred Gathering Invitation
+            </p>
+          </div>
+
+          {/* Raised 3D Golden Wax Seal */}
+          <div className="absolute inset-0 z-[3] flex items-center justify-center">
+            <button
+              type="button"
+              onClick={handleBreak}
+              aria-label="Tap golden wax seal to open envelope"
+              className={`wax-seal-btn ${broken ? 'broken' : ''}`}
+            >
+              <span className="font-amiri z-[2] text-2xl font-bold text-[#4D3506]">
+                {sealMonogram}
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
