@@ -348,11 +348,8 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
 
           {unlockedUpTo >= 7 && (
             <Stage8ClosingDua
-              slug={event.slug}
+              event={event}
               coupleNames={coupleNames}
-              closingMessage={event.closing_message}
-              closingDuaArabic={event.closing_dua_arabic}
-              closingDuaTranslation={event.closing_dua_translation}
               onCurtainOpen={() => {
                 triggerBurst();
                 playChime();
@@ -361,6 +358,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
                 triggerBurst();
                 playChime();
               }}
+              onDownloaded={() => showToast('Decorative invitation card downloaded!')}
             />
           )}
         </div>

@@ -1,29 +1,27 @@
 'use client';
 
 import { useState } from 'react';
-import { CalendarPlus, MoonStar, Sparkles } from 'lucide-react';
+import { CalendarPlus, Download, MoonStar, Sparkles } from 'lucide-react';
+import type { EventRecord } from '@/lib/event-types';
+import { downloadMehfilKeepsakePng } from '@/lib/keepsake-canvas';
 import MehfilCoachMark from '../MehfilCoachMark';
 import { CornerFiligrees } from '../../guest/CornerFiligrees';
 
 interface Stage8ClosingDuaProps {
-  slug: string;
+  event: EventRecord;
   coupleNames?: string;
-  closingMessage: string;
-  closingDuaArabic: string;
-  closingDuaTranslation: string;
   onAmeenBurst: () => void;
   onCurtainOpen: () => void;
+  onDownloaded?: () => void;
 }
 
 /** Chapter 8: Pleated golden curtains parted by tapping the central Crescent Clasp. */
 export default function Stage8ClosingDua({
-  slug,
+  event,
   coupleNames,
-  closingMessage,
-  closingDuaArabic,
-  closingDuaTranslation,
   onAmeenBurst,
   onCurtainOpen,
+  onDownloaded,
 }: Stage8ClosingDuaProps) {
   const [revealed, setRevealed] = useState(false);
   const [ameenCount, setAmeenCount] = useState(0);
@@ -64,15 +62,15 @@ export default function Stage8ClosingDua({
             </p>
           ) : null}
           <p className="font-serif-luxury mt-2 text-sm italic leading-relaxed text-[#352A22]">
-            {closingMessage}
+            {event.closing_message}
           </p>
 
           <div className="mt-4 w-full rounded-2xl border border-[#D4AF37]/40 bg-[#0F2922]/5 px-4 py-4">
             <p className="font-amiri text-xl leading-loose text-[#A6821E]" dir="rtl">
-              {closingDuaArabic}
+              {event.closing_dua_arabic}
             </p>
             <p className="font-serif-luxury mt-1.5 text-xs italic leading-relaxed text-[#6B5B4E]">
-              {closingDuaTranslation}
+              {event.closing_dua_translation}
             </p>
           </div>
 
@@ -92,14 +90,26 @@ export default function Stage8ClosingDua({
             </button>
 
             <a
-              href={`/api/events/${encodeURIComponent(slug)}/ics`}
-              download={`${slug}-mehfil.ics`}
+              href={`/api/events/${encodeURIComponent(event.slug)}/ics`}
+              download={`${event.slug}-mehfil.ics`}
               className="inline-flex items-center gap-1.5 rounded-full border border-[#0F2922]/35 bg-white px-4 py-2.5 text-xs font-semibold text-[#0F2922]"
             >
               <CalendarPlus className="h-4 w-4 text-[#A6821E]" />
               Save to Calendar (.ics)
             </a>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              downloadMehfilKeepsakePng(event);
+              onDownloaded?.();
+            }}
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F2922] px-4 py-3 text-xs font-semibold tracking-wide text-[#F3E5AB] shadow-md transition hover:brightness-110 active:scale-[0.99]"
+          >
+            <Download className="h-4 w-4" />
+            Download Invitation Card (PNG)
+          </button>
 
           {ameenCount > 0 && (
             <p className="mt-3 rounded-full border border-[#D4AF37]/45 bg-[#FAF6F0] px-3.5 py-1 text-[11px] font-medium text-[#0F2922]">

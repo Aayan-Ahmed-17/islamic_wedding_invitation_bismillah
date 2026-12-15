@@ -11,6 +11,7 @@ import {
   stripSensitiveEventFields,
 } from '../src/lib/event-utils';
 import { eventMutationSchema } from '../src/lib/event-validation';
+import { wrapCanvasLines } from '../src/lib/keepsake-canvas';
 import type { EventRecord } from '../src/lib/event-types';
 
 const SAMPLE_EVENT: EventRecord = {
@@ -100,5 +101,23 @@ describe('event-validation', () => {
     const { created_at: _c, updated_at: _u, ...input } = SAMPLE_EVENT;
     assert.equal(eventMutationSchema.safeParse(input).success, true);
     assert.equal(eventMutationSchema.safeParse({ ...input, extra_col: 'x' }).success, false);
+  });
+});
+
+describe('keepsake-canvas wrapping', () => {
+  it('wraps long venue and closing messages cleanly without exceeding maxWidth', () => {
+    const mockCtx = {
+      measureText: (txt: string) => ({ width: txt.length * 10 }),
+    } as unknown as CanvasRenderingContext2D;
+
+    const lines = wrapCanvasLines(
+      mockCtx,
+      'Pearl Continental Grand Ballroom Block 7 Gulshan Iqbal Karachi Pakistan',
+      240,
+    );
+    assert.ok(lines.length >= 3);
+    for (const line of lines) {
+      assert.ok(line.length * 10 <= 240);
+    }
   });
 });
