@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { EventRecord } from '@/lib/event-types';
 import { parseScheduleJson } from '@/lib/event-utils';
+import MehfilBackdropDecor from './MehfilBackdropDecor';
 import MehfilThreeCanvas from './MehfilThreeCanvas';
 import Stage1Seal from './stages/Stage1Seal';
 import Stage2Bismillah from './stages/Stage2Bismillah';
@@ -33,54 +34,108 @@ const CHAPTER_LABELS = [
   'Dua',
 ] as const;
 
-/** Single vertical scrolling 3D Mehfil-e-Naat & Bayan luxury invitation (zero admin UI). */
+const STEP_HINTS: Record<number, string> = {
+  0: 'Tap the golden wax seal to open the envelope',
+  1: 'Hold the Noor orb to illuminate Bismillah',
+  2: 'Tap the golden latch to open the Islamic arch',
+  3: 'Scratch the gold foil to uncover the date',
+  4: 'Tap both speaker medallions to continue',
+  5: 'Pull or tap the golden tassel to view timings',
+  6: 'Tap the Venue card to reveal directions',
+};
+
+/** Single vertical scrolling 3D Mehfil-e-Naat invitation with strict step-by-step scroll gating. */
 export default function MehfilExperience({ event }: MehfilExperienceProps) {
-  const [envelopeOpened, setEnvelopeOpened] = useState(false);
+  const [unlockedUpTo, setUnlockedUpTo] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [burstCounter, setBurstCounter] = useState(0);
   const [audioOn, setAudioOn] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
 
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const animatedSetRef = useRef<Set<string>>(new Set(['0']));
+  const lastTouchYRef = useRef(0);
+
   const scheduleSlots = parseScheduleJson(event.schedule_json);
 
-  // Lock page only while the opening envelope wax seal is still closed
+  const showToast = useCallback((msg: string) => {
+    setToastMsg(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastMsg(''), 2500);
+  }, []);
+
   useEffect(() => {
-    const locked = !envelopeOpened;
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // Lock page only while Stage 1 envelope wax seal is still closed
+  useEffect(() => {
+    const locked = unlockedUpTo === 0;
     document.documentElement.classList.toggle('scroll-locked', locked);
     document.body.classList.toggle('scroll-locked', locked);
     return () => {
       document.documentElement.classList.remove('scroll-locked');
       document.body.classList.remove('scroll-locked');
     };
-  }, [envelopeOpened]);
+  }, [unlockedUpTo]);
 
-  // Animate each vertical chapter gently into view on scroll & track active dot
+  // Nudge with toast if guest tries to scroll past the current unlocked boundary
   useEffect(() => {
-    if (!envelopeOpened) return;
+    if (unlockedUpTo >= 7) return;
+    const isAtBottom = () =>
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 10;
 
+    const notifyLocked = () => {
+      const hint = STEP_HINTS[unlockedUpTo] || 'Complete the current step to continue';
+      showToast(hint);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches[0]) lastTouchYRef.current = e.touches[0].clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!e.touches[0]) return;
+      const dy = lastTouchYRef.current - e.touches[0].clientY;
+      if (dy > 20 && (unlockedUpTo === 0 || isAtBottom())) {
+        notifyLocked();
+      }
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY > 14 && (unlockedUpTo === 0 || isAtBottom())) {
+        notifyLocked();
+      }
+    };
+
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('wheel', onWheel);
+    };
+  }, [unlockedUpTo, showToast]);
+
+  // Animate newly unlocked vertical chapters & observe active scroll section
+  useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('.mehfil-section'));
-    const animations: gsap.core.Tween[] = [];
 
     for (const sec of sections) {
-      if (sec.dataset.stageIdx === '0') continue;
-      animations.push(
+      const idxStr = sec.dataset.stageIdx || '0';
+      if (!animatedSetRef.current.has(idxStr)) {
+        animatedSetRef.current.add(idxStr);
         gsap.fromTo(
           sec,
-          { opacity: 0.25, y: 26 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: sec,
-              start: 'top 84%',
-              once: true,
-            },
-          },
-        ),
-      );
+          { opacity: 0, y: 28 },
+          { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' },
+        );
+      }
     }
+
+    ScrollTrigger.refresh();
 
     const io =
       'IntersectionObserver' in window
@@ -93,17 +148,13 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
                 }
               }
             },
-            { threshold: 0.48 },
+            { threshold: 0.45 },
           )
         : null;
 
     if (io) sections.forEach((s) => io.observe(s));
-
-    return () => {
-      animations.forEach((t) => t.kill());
-      io?.disconnect();
-    };
-  }, [envelopeOpened]);
+    return () => io?.disconnect();
+  }, [unlockedUpTo]);
 
   const triggerBurst = useCallback(() => {
     setBurstCounter((c) => c + 1);
@@ -138,20 +189,26 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
     setAudioOn((v) => !v);
   }
 
-  function handleEnvelopeOpen(): void {
+  function unlockChapter(nextIdx: number, delayMs = 260): void {
     triggerBurst();
     playChime();
-    setEnvelopeOpened(true);
-    setTimeout(() => {
-      document.getElementById('mehfil-stage-1')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    }, 180);
+    setUnlockedUpTo((prev) => {
+      if (nextIdx <= prev) return prev;
+      setTimeout(() => {
+        document.getElementById(`mehfil-stage-${nextIdx}`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }, delayMs);
+      return nextIdx;
+    });
   }
 
   function scrollToChapter(idx: number): void {
-    if (!envelopeOpened && idx > 0) return;
+    if (idx > unlockedUpTo) {
+      showToast(STEP_HINTS[unlockedUpTo] || 'Complete the current step first');
+      return;
+    }
     document.getElementById(`mehfil-stage-${idx}`)?.scrollIntoView({
       behavior: 'smooth',
       block: 'center',
@@ -159,9 +216,10 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
   }
 
   return (
-    <div className="relative min-h-dvh bg-gradient-to-b from-[#FAF6F0] via-[#F7F1E7] to-[#EFE6D8] text-[#352A22]">
+    <div className="relative min-h-dvh text-[#352A22]">
       <div className="paper-grain" aria-hidden="true" />
-      <MehfilThreeCanvas unlocked={envelopeOpened} burstCounter={burstCounter} />
+      <MehfilBackdropDecor />
+      <MehfilThreeCanvas unlockedUpTo={unlockedUpTo} burstCounter={burstCounter} />
 
       {/* Top Centered Header (Zero Customize/Edit/Admin UI) */}
       <header className="invite-top-bar">
@@ -187,95 +245,86 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
       {/* Right-Edge Vertical Chapter Stepper */}
       <nav
         aria-label="Invitation sections"
-        className="fixed right-2.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#FAF6F0]/85 px-1.5 py-2.5 shadow-sm backdrop-blur"
+        className="fixed right-2.5 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-[#D4AF37]/45 bg-[#FAF6F0]/88 px-1.5 py-2.5 shadow-sm backdrop-blur"
       >
         {CHAPTER_LABELS.map((label, idx) => {
-          const enabled = envelopeOpened || idx === 0;
+          const unlocked = idx <= unlockedUpTo;
           const active = idx === activeChapter;
           return (
             <button
               key={label}
               type="button"
-              disabled={!enabled}
               aria-label={label}
-              title={label}
+              title={unlocked ? label : `Complete previous step to unlock ${label}`}
               onClick={() => scrollToChapter(idx)}
               className={`h-2.5 w-2.5 rounded-full border transition-all ${
                 active
-                  ? 'scale-125 border-[#0F2922] bg-[#0F2922] ring-2 ring-[#D4AF37]/50'
-                  : enabled
-                    ? 'border-[#A6821E] bg-[#D4AF37]/75'
-                    : 'cursor-not-allowed border-[#D4AF37]/40 bg-transparent opacity-45'
+                  ? 'scale-125 border-[#0F2922] bg-[#0F2922] ring-2 ring-[#D4AF37]/55'
+                  : unlocked
+                    ? 'border-[#A6821E] bg-[#D4AF37]/80'
+                    : 'cursor-not-allowed border-[#D4AF37]/45 bg-transparent opacity-45'
               }`}
             />
           );
         })}
       </nav>
 
-      {/* Single Continuous Vertical Scrolling Page */}
-      <main id="mehfil-scroll-root" className="relative z-20 mx-auto w-full max-w-lg pb-8">
+      {/* Single Progressive Vertical Scrolling Page */}
+      <main id="mehfil-scroll-root" className="relative z-20 mx-auto w-full max-w-lg pb-10">
         <Stage1Seal
           sealMonogram={event.seal_monogram}
           eventTitle={event.event_title}
-          onComplete={handleEnvelopeOpen}
+          onComplete={() => unlockChapter(1, 180)}
         />
 
-        {envelopeOpened && (
-          <div className="space-y-4">
-            <Stage2Bismillah
-              onIlluminate={() => {
-                triggerBurst();
-                playChime();
-              }}
-            />
+        <div className="space-y-4">
+          {unlockedUpTo >= 1 && (
+            <Stage2Bismillah onIlluminate={() => unlockChapter(2, 350)} />
+          )}
 
+          {unlockedUpTo >= 2 && (
             <Stage3Arch
               eventTitle={event.event_title}
               hostName={event.host_name}
-              onOpen={() => {
-                triggerBurst();
-                playChime();
-              }}
+              onOpen={() => unlockChapter(3, 550)}
             />
+          )}
 
+          {unlockedUpTo >= 3 && (
             <Stage4DateScratch
               displayDate={event.display_date}
               hijriDate={event.hijri_date}
-              onReveal={() => {
-                triggerBurst();
-                playChime();
-              }}
+              onReveal={() => unlockChapter(4, 380)}
             />
+          )}
 
+          {unlockedUpTo >= 4 && (
             <Stage5Speakers
               speaker1Name={event.speaker_1_name}
               speaker1Role={event.speaker_1_role}
               speaker2Name={event.speaker_2_name}
               speaker2Role={event.speaker_2_role}
-              onBothFlipped={() => {
-                triggerBurst();
-                playChime();
-              }}
+              onBothFlipped={() => unlockChapter(5, 420)}
             />
+          )}
 
+          {unlockedUpTo >= 5 && (
             <Stage6Timeline
               slots={scheduleSlots}
-              onUnfold={() => {
-                triggerBurst();
-                playChime();
-              }}
+              onUnfold={() => unlockChapter(6, 550)}
             />
+          )}
 
+          {unlockedUpTo >= 6 && (
             <Stage7VenueMap
               venueName={event.venue_name}
               venueAddress={event.venue_address}
               googleMapsUrl={event.google_maps_url}
-              onOpenMapCard={() => {
-                triggerBurst();
-                playChime();
-              }}
+              onOpenMapCard={() => unlockChapter(7, 450)}
             />
+          )}
 
+          {unlockedUpTo >= 7 && (
             <Stage8ClosingDua
               slug={event.slug}
               closingMessage={event.closing_message}
@@ -290,9 +339,13 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
                 playChime();
               }}
             />
-          </div>
-        )}
+          )}
+        </div>
       </main>
+
+      <div className={`invite-toast ${toastMsg ? 'show' : ''}`} role="status" aria-live="polite">
+        {toastMsg}
+      </div>
     </div>
   );
 }
