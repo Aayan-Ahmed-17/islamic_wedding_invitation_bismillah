@@ -44,6 +44,31 @@ const STEP_HINTS: Record<number, string> = {
   6: 'Tap the Venue card to reveal directions',
 };
 
+/** Gently glide the window vertically to center the target section. */
+function smoothScrollToElement(id: string, durationMs = 1000): void {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const targetY = Math.max(
+    0,
+    window.scrollY + rect.top - (window.innerHeight - rect.height) / 2,
+  );
+  const startY = window.scrollY;
+  const delta = targetY - startY;
+  if (Math.abs(delta) < 4) return;
+  const startTime = performance.now();
+
+  const easeInOutCubic = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - startTime) / durationMs);
+    window.scrollTo(0, startY + delta * easeInOutCubic(progress));
+    if (progress < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 /** Single vertical scrolling 3D Mehfil-e-Naat invitation with strict step-by-step scroll gating. */
 export default function MehfilExperience({ event }: MehfilExperienceProps) {
   const [unlockedUpTo, setUnlockedUpTo] = useState(0);
@@ -129,8 +154,8 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
         animatedSetRef.current.add(idxStr);
         gsap.fromTo(
           sec,
-          { opacity: 0, y: 28 },
-          { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' },
+          { opacity: 0, y: 34 },
+          { opacity: 1, y: 0, duration: 1.05, ease: 'power3.out' },
         );
       }
     }
@@ -189,16 +214,13 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
     setAudioOn((v) => !v);
   }
 
-  function unlockChapter(nextIdx: number, delayMs = 260): void {
+  function unlockChapter(nextIdx: number, delayMs = 700): void {
     triggerBurst();
     playChime();
     setUnlockedUpTo((prev) => {
       if (nextIdx <= prev) return prev;
       setTimeout(() => {
-        document.getElementById(`mehfil-stage-${nextIdx}`)?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
+        smoothScrollToElement(`mehfil-stage-${nextIdx}`, 1050);
       }, delayMs);
       return nextIdx;
     });
@@ -209,10 +231,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
       showToast(STEP_HINTS[unlockedUpTo] || 'Complete the current step first');
       return;
     }
-    document.getElementById(`mehfil-stage-${idx}`)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center',
-    });
+    smoothScrollToElement(`mehfil-stage-${idx}`, 950);
   }
 
   return (
@@ -274,19 +293,19 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
         <Stage1Seal
           sealMonogram={event.seal_monogram}
           eventTitle={event.event_title}
-          onComplete={() => unlockChapter(1, 180)}
+          onComplete={() => unlockChapter(1, 450)}
         />
 
         <div className="space-y-4">
           {unlockedUpTo >= 1 && (
-            <Stage2Bismillah onIlluminate={() => unlockChapter(2, 350)} />
+            <Stage2Bismillah onIlluminate={() => unlockChapter(2, 750)} />
           )}
 
           {unlockedUpTo >= 2 && (
             <Stage3Arch
               eventTitle={event.event_title}
               hostName={event.host_name}
-              onOpen={() => unlockChapter(3, 550)}
+              onOpen={() => unlockChapter(3, 950)}
             />
           )}
 
@@ -294,7 +313,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
             <Stage4DateScratch
               displayDate={event.display_date}
               hijriDate={event.hijri_date}
-              onReveal={() => unlockChapter(4, 380)}
+              onReveal={() => unlockChapter(4, 750)}
             />
           )}
 
@@ -304,14 +323,14 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
               speaker1Role={event.speaker_1_role}
               speaker2Name={event.speaker_2_name}
               speaker2Role={event.speaker_2_role}
-              onBothFlipped={() => unlockChapter(5, 420)}
+              onBothFlipped={() => unlockChapter(5, 950)}
             />
           )}
 
           {unlockedUpTo >= 5 && (
             <Stage6Timeline
               slots={scheduleSlots}
-              onUnfold={() => unlockChapter(6, 550)}
+              onUnfold={() => unlockChapter(6, 950)}
             />
           )}
 
@@ -320,7 +339,7 @@ export default function MehfilExperience({ event }: MehfilExperienceProps) {
               venueName={event.venue_name}
               venueAddress={event.venue_address}
               googleMapsUrl={event.google_maps_url}
-              onOpenMapCard={() => unlockChapter(7, 450)}
+              onOpenMapCard={() => unlockChapter(7, 800)}
             />
           )}
 

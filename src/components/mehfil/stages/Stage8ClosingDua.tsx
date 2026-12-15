@@ -110,12 +110,12 @@ export default function Stage8ClosingDua({
         {/* Pleated Ornamental Curtains + Central Crescent Clasp */}
         <div
           aria-hidden={revealed}
-          className={`absolute inset-0 z-[5] flex transition-opacity duration-700 ${
+          className={`absolute inset-0 z-[5] flex transition-opacity duration-1000 ${
             revealed ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >
           <div
-            className="h-full w-1/2 border-r border-[#F3E5AB] transition-transform duration-700 ease-out"
+            className="h-full w-1/2 border-r border-[#F3E5AB] transition-transform duration-1000 ease-in-out"
             style={{
               transform: revealed ? 'translateX(-100%)' : 'translateX(0%)',
               background:
@@ -123,7 +123,7 @@ export default function Stage8ClosingDua({
             }}
           />
           <div
-            className="h-full w-1/2 border-l border-[#F3E5AB] transition-transform duration-700 ease-out"
+            className="h-full w-1/2 border-l border-[#F3E5AB] transition-transform duration-1000 ease-in-out"
             style={{
               transform: revealed ? 'translateX(100%)' : 'translateX(0%)',
               background:

@@ -36,7 +36,7 @@ export default function Stage1Seal({
       tl.to(flapRef.current, {
         rotateX: 115,
         opacity: 0,
-        duration: 0.45,
+        duration: 0.85,
         ease: 'power2.inOut',
       });
     }
@@ -46,10 +46,10 @@ export default function Stage1Seal({
         {
           y: -12,
           opacity: 1,
-          duration: 0.45,
+          duration: 0.75,
           ease: 'power3.out',
         },
-        '-=0.18',
+        '-=0.35',
       );
     }
   }

@@ -24,12 +24,12 @@ export default function Stage6Timeline({ slots, onUnfold }: Stage6TimelineProps)
     if (unfolded && listRef.current) {
       gsap.fromTo(
         listRef.current.children,
-        { opacity: 0, y: -10 },
+        { opacity: 0, y: -12 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.4,
-          stagger: 0.08,
+          duration: 0.65,
+          stagger: 0.15,
           ease: 'power2.out',
         },
       );
@@ -76,7 +76,7 @@ export default function Stage6Timeline({ slots, onUnfold }: Stage6TimelineProps)
         </div>
 
         <div
-          className="overflow-hidden rounded-b-2xl border-x-2 border-b-2 border-[#D4AF37]/65 bg-[#FAF6F0]/95 shadow-xl transition-all duration-300"
+          className="overflow-hidden rounded-b-2xl border-x-2 border-b-2 border-[#D4AF37]/65 bg-[#FAF6F0]/95 shadow-xl transition-all duration-700"
           style={{
             maxHeight: unfolded ? '340px' : `${Math.round(pullRatio * 220)}px`,
             opacity: unfolded ? 1 : 0.25 + pullRatio * 0.75,

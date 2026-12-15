@@ -72,7 +72,7 @@ export default function Stage3Arch({
           style={{ perspective: '1200px' }}
         >
           <div
-            className="h-full w-1/2 origin-left border-r border-[#D4AF37]/80 bg-gradient-to-r from-[#0F2922] to-[#173D32] transition-all duration-700 ease-out"
+            className="h-full w-1/2 origin-left border-r border-[#D4AF37]/80 bg-gradient-to-r from-[#0F2922] to-[#173D32] transition-all duration-1000 ease-in-out"
             style={{
               transform: opened ? 'rotateY(104deg)' : 'rotateY(0deg)',
               opacity: opened ? 0.14 : 1,
@@ -81,7 +81,7 @@ export default function Stage3Arch({
             <div className="m-3 h-[calc(100%-24px)] rounded-tl-[160px] rounded-bl-2xl border border-[#D4AF37]/55" />
           </div>
           <div
-            className="h-full w-1/2 origin-right border-l border-[#D4AF37]/80 bg-gradient-to-l from-[#0F2922] to-[#173D32] transition-all duration-700 ease-out"
+            className="h-full w-1/2 origin-right border-l border-[#D4AF37]/80 bg-gradient-to-l from-[#0F2922] to-[#173D32] transition-all duration-1000 ease-in-out"
             style={{
               transform: opened ? 'rotateY(-104deg)' : 'rotateY(0deg)',
               opacity: opened ? 0.14 : 1,

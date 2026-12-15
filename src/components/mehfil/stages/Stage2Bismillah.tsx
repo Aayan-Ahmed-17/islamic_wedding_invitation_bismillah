@@ -8,7 +8,7 @@ interface Stage2BismillahProps {
   onIlluminate: () => void;
 }
 
-const HOLD_DURATION_MS = 1000;
+const HOLD_DURATION_MS = 1350;
 
 /** Chapter 2: Dim emerald sanctuary illuminated by pressing and holding the Noor orb. */
 export default function Stage2Bismillah({ onIlluminate }: Stage2BismillahProps) {

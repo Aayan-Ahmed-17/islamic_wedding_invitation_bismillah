@@ -76,7 +76,7 @@ export default function Stage5Speakers({
             className="h-44 w-44 cursor-pointer select-none sm:h-48 sm:w-48"
           >
             <div
-              className="relative h-full w-full transition-transform duration-700"
+              className="relative h-full w-full transition-transform duration-1000 ease-in-out"
               style={{
                 transformStyle: 'preserve-3d',
                 transform: sp.flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
