@@ -85,7 +85,7 @@ export default function Stage4DateScratch({
     const nextPct = Math.min(100, Math.round((clearedPx / Math.max(1, total)) * 100));
     setPct(nextPct);
 
-    if (nextPct >= 45) {
+    if (nextPct >= 60) {
       clearedRef.current = true;
       setCleared(true);
       setPct(100);
@@ -184,7 +184,9 @@ export default function Stage4DateScratch({
               style={{ width: `${pct}%` }}
             />
           </div>
-          <span>{cleared ? 'Revealed!' : `${pct}%`}</span>
+          <span className={cleared ? 'font-semibold text-[#0F2922]' : ''}>
+            {cleared ? 'Revealed' : 'Scratch'}
+          </span>
         </div>
       </div>
     </section>
