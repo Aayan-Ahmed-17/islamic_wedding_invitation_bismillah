@@ -47,10 +47,10 @@ export default function Stage3Arch({
           }
         }}
         style={{ perspective: '1200px' }}
-        className="relative h-[305px] w-full max-w-[390px] cursor-pointer select-none overflow-hidden rounded-t-[195px] rounded-b-3xl border-2 border-[#D4AF37]/75 bg-gradient-to-b from-[#FAF6F0] via-[#FFFDF9] to-[#F3E5AB]/30 shadow-[0_22px_50px_rgba(15,41,34,0.22)]"
+        className="relative h-[335px] w-full max-w-[390px] cursor-pointer select-none overflow-hidden rounded-t-[195px] rounded-b-3xl border-2 border-[#D4AF37]/75 bg-gradient-to-b from-[#FAF6F0] via-[#FFFDF9] to-[#F3E5AB]/30 shadow-[0_22px_50px_rgba(15,41,34,0.22)]"
       >
         {/* Glowing Arch Hall Interior */}
-        <div className="flex h-full flex-col items-center justify-center px-8 pt-6 text-center">
+        <div className="flex h-full flex-col items-center justify-center px-6 pt-8 text-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#A6821E]">
             In Reverence &amp; Love
           </p>
@@ -58,11 +58,11 @@ export default function Stage3Arch({
             {eventTitle}
           </h1>
           {coupleNames ? (
-            <div className="mt-2 rounded-full border border-[#D4AF37]/45 bg-[#0F2922]/5 px-4 py-1">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6B5B4E]">
-                Celebrating the Wedding of
+            <div className="mt-3 w-full max-w-[290px] rounded-2xl border border-[#D4AF37]/75 bg-gradient-to-r from-[#0F2922] via-[#163B30] to-[#0F2922] px-4 py-2.5 shadow-md">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-[#F3E5AB]/85">
+                Celebrating the Blessed Union of
               </p>
-              <p className="font-serif-luxury text-lg font-bold text-[#0F2922]">
+              <p className="font-serif-luxury mt-0.5 text-xl font-bold tracking-wide text-[#F3E5AB] sm:text-2xl">
                 {coupleNames}
               </p>
             </div>

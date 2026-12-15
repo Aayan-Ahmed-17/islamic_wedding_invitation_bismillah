@@ -56,8 +56,13 @@ export default function Stage8ClosingDua({
 
         <div className="relative z-[1] flex flex-col items-center">
           <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#0F2922]">
-            {coupleNames ? `Sincere Duas for ${coupleNames}` : 'Sincere Closing Prayer'}
+            {coupleNames ? 'Sincere Duas for' : 'Sincere Closing Prayer'}
           </p>
+          {coupleNames ? (
+            <p className="font-serif-luxury gold-gradient-text mt-1 text-2xl font-bold">
+              {coupleNames}
+            </p>
+          ) : null}
           <p className="font-serif-luxury mt-2 text-sm italic leading-relaxed text-[#352A22]">
             {closingMessage}
           </p>

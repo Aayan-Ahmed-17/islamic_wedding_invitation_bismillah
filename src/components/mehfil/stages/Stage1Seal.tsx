@@ -64,14 +64,16 @@ export default function Stage1Seal({
     >
       <div className="relative z-10 mb-8 text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A6821E]">
-          You Are Invited
+          {coupleNames ? 'Celebrating the Wedding of' : 'You Are Invited'}
         </p>
         {coupleNames ? (
-          <p className="font-serif-luxury gold-gradient-text mt-1 text-2xl font-bold">
-            {coupleNames}
-          </p>
+          <div className="mt-2 inline-block rounded-2xl border border-[#D4AF37]/65 bg-[#0F2922] px-6 py-2.5 shadow-[0_10px_28px_rgba(15,41,34,0.22)]">
+            <p className="font-serif-luxury text-2xl font-bold tracking-wide text-[#F3E5AB] sm:text-3xl">
+              {coupleNames}
+            </p>
+          </div>
         ) : null}
-        <p className="font-serif-luxury mt-1 text-base italic text-[#352A22]">
+        <p className="font-serif-luxury mt-2 text-base italic text-[#352A22]">
           An Evening of Noor, Naat &amp; Sacred Remembrance
         </p>
       </div>
