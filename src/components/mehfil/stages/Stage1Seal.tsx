@@ -34,8 +34,9 @@ export default function Stage1Seal({
     });
     if (flapRef.current) {
       tl.to(flapRef.current, {
-        rotateX: 175,
-        duration: 0.55,
+        rotateX: 115,
+        opacity: 0,
+        duration: 0.45,
         ease: 'power2.inOut',
       });
     }
@@ -43,12 +44,12 @@ export default function Stage1Seal({
       tl.to(
         cardLiftRef.current,
         {
-          y: -42,
+          y: -12,
           opacity: 1,
           duration: 0.45,
           ease: 'power3.out',
         },
-        '-=0.2',
+        '-=0.18',
       );
     }
   }
@@ -59,7 +60,7 @@ export default function Stage1Seal({
       data-stage-idx="0"
       className="mehfil-section relative flex min-h-[100dvh] w-full flex-col items-center justify-center px-5 pb-12 pt-20"
     >
-      <div className="mb-5 text-center">
+      <div className="relative z-10 mb-7 text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A6821E]">
           You Are Invited
         </p>
@@ -68,7 +69,7 @@ export default function Stage1Seal({
         </p>
       </div>
 
-      <div className="mb-4">
+      <div className="relative z-10 mb-4">
         <MehfilCoachMark text="Tap seal to open" gesture="tap" dismissed={broken} />
       </div>
 
@@ -90,13 +91,14 @@ export default function Stage1Seal({
             </p>
           </div>
 
-          {/* 3D Top Envelope Flap */}
+          {/* 3D Top Envelope Flap (clipped inside envelope bounds when closed, fades out on open) */}
           <div
             ref={flapRef}
-            className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[130px] origin-top rounded-t-2xl border-b border-[#D4AF37]/65 bg-gradient-to-b from-[#173E33] to-[#0F2922] shadow-md"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-[116px] origin-top rounded-t-2xl border-b border-[#D4AF37]/65 bg-gradient-to-b from-[#173E33] to-[#0F2922] shadow-md"
             style={{
               clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
               transformStyle: 'preserve-3d',
+              backfaceVisibility: 'hidden',
             }}
           />
 
